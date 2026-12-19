@@ -1,11 +1,9 @@
-name: public-content-gate
-
+name: oceanverify-public-gate
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -14,5 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: public-layer gate
-        run: python gate_v21.py
+      - name: Run public-layer gate
+        run: python gate_v22.py
+      - name: Validate JSON Schemas are well-formed
+        run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"
