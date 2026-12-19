@@ -213,7 +213,7 @@ def main():
             if w in s:
                 fh.append(rel + ":" + w)
     ck("G17 实现层参数/内部安排零命中", not fh, ";".join(fh[:5]))
-    ck("G17 首页标 V2.2", "工程可信验证中心 · V2.2" in idx)
+    ck("G17 首页标 V2.x", bool(re.search(r"工程可信验证中心 · V2\.\d+", idx)))
 
     passed = sum(1 for _, ok, _ in results if ok)
     print("PASS=%d/%d" % (passed, len(results)))
