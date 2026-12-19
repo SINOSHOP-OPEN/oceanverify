@@ -33,5 +33,32 @@
       "public_entry": "https://github.com/SINOSHOP-OPEN/SinoPORT",
       "public_verifiable": "有公开工程仓库"
     }
-  ]
+  ],
+  "measurement_policy": {
+    "principle": "PUBLIC_MEASURED_FIRST",
+    "note": "声明计数与实测计数不一致时以实测为准，并如实标注声明来源。",
+    "counts": {
+      "SINOSFT": {
+        "measured": 512,
+        "nature": "程序与断言复算",
+        "status": "PUBLIC_MEASURED"
+      },
+      "SINOTIDE": {
+        "measured": 35,
+        "nature": "水力与能量断言",
+        "status": "PUBLIC_MEASURED"
+      },
+      "BEIDOU7": {
+        "measured": 19720,
+        "unit": "判定矩阵行",
+        "nature": "布尔逻辑复算",
+        "status": "PUBLIC_MEASURED"
+      },
+      "SINOPORT": {
+        "manifest_claim": 361,
+        "status": "MANIFEST_UNVERIFIED",
+        "note": "声明与实测不一致，不计入实测数"
+      }
+    }
+  }
 }
