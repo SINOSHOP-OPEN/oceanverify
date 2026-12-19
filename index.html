@@ -32,7 +32,7 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
 <body>
 <main class="wrap">
   <div class="kicker">SINOSHOP · ENGINEERING TRUST · OCEANVERIFY</div>
-  <h1>工程可信验证中心</h1>
+  <h1>工程可信验证中心 · V2.1</h1>
   <div class="layer">② 工程可信验证层</div>
   <p class="lead">每一项工程主张，都有可追溯的验证依据。公开方法、独立复算、工程证据、版本追溯。"
   "本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
@@ -55,15 +55,29 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
       <span class="tag">公开工程仓库</span></a>
   </div>
 
-  <h2>02 / 验证标准（E1–E5）</h2>
+  <h2>02 / 工程验证成熟度（A 轴 E1–E5）</h2>
   <table>
     <tr><th>等级</th><th>名称</th><th>核验对象</th></tr>
-    <tr><td>E1</td><td>程序正确性</td><td>源码可运行、断言可复现</td></tr>
-    <tr><td>E2</td><td>数值可信度</td><td>数值收敛与计算一致性</td></tr>
-    <tr><td>E3</td><td>物理模型有效性</td><td>模型假设与边界条件匹配</td></tr>
-    <tr><td>E4</td><td>工程符合性</td><td>公开主张与验证范围一致</td></tr>
-    <tr><td>E5</td><td>实际工程验证</td><td>实体工程数据核验（仅在具备外部权威数据时标注）</td></tr>
+    <tr><td>E1</td><td>程序正确性</td><td>源码可运行、断言可复现、守恒关系成立</td></tr>
+    <tr><td>E2</td><td>数值可信度</td><td>时间步长/网格收敛、求解器一致性、数值误差</td></tr>
+    <tr><td>E3</td><td>物理模型有效性</td><td>控制方程、边界条件、材料模型与实验校核</td></tr>
+    <tr><td>E4</td><td>验证声明符合性</td><td>公开主张与验证范围一致（不等同工程规范符合性）</td></tr>
+    <tr><td>E5</td><td>实际工程验证</td><td>实体试验与第三方数据（仅在具备外部权威数据时标注）</td></tr>
   </table>
+  <p class="note">E4 已由「工程符合性」修正为「验证声明符合性」：本站不检查适用工程规范、强度、
+  稳定性与疲劳，因此不宣称工程符合性。E 轴（成熟度）与 P 轴（证据）相互独立，不得互相替代。</p>
+
+  <h2>02b / 证据可信度（B 轴 P1–P5）</h2>
+  <table>
+    <tr><th>等级</th><th>证据类型</th></tr>
+    <tr><td>P1</td><td>原始公开文件</td></tr>
+    <tr><td>P2</td><td>可执行源码</td></tr>
+    <tr><td>P3</td><td>自动化测试记录</td></tr>
+    <tr><td>P4</td><td>独立复算与审核</td></tr>
+    <tr><td>P5</td><td>实验及第三方数据</td></tr>
+  </table>
+  <p class="note">一个模型可处于 E2 但具有 P4 独立复算证据；这不代表达到 E4 验证声明符合性，
+  也不代表取得工程安全结论。两轴不可混用。</p>
 
   <h2>03 / 验证状态定义（脚本判定）</h2>
   <table>
@@ -79,15 +93,48 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   "<code>NUMERICAL_CONVERGENCE_PASS</code>、<code>PHYSICAL_VALIDATION_PASS</code>、<code>ENGINEERING_REVIEW_PASS</code>。"
   "不出现无范围的绿色 PASS。</p>
 
+  <h2>03b / 公开可核验的验证记录</h2>
+  <p class="lead">以下为各工程仓库已公开、可独立复算的验证事实；数字来自实际运行结果，
+  非宣传填报。MANIFEST 声明与实测不一致时，以实测为准并如实标注。</p>
+  <table>
+    <tr><th>工程项目</th><th>公开验证事实</th><th>性质</th><th>证据入口</th></tr>
+    <tr><td>SINOSFT</td><td>15 支公开验证脚本 / 512 项断言 / 退出码 0</td><td>程序与断言复算（E1–E2）</td><td><a href="https://github.com/SINOSHOP-OPEN/sinosft">公开仓库</a></td></tr>
+    <tr><td>SINOTIDE</td><td>35 项断言 / 退出码 0</td><td>水力与能量断言（E1–E2）</td><td><a href="https://github.com/SINOSHOP-OPEN/SinoTide">公开仓库</a></td></tr>
+    <tr><td>BEIDOU7</td><td>四引擎 / 19,720 行判定矩阵 / 布尔判定复算</td><td>语义档位与布尔逻辑（E1）</td><td><a href="https://open.sinoshop.org/beidou7-opensource/">复算站</a></td></tr>
+  </table>
+  <p class="note">口径说明：SINOPORT 公开仓 MANIFEST 曾声明 361 项，与运行器实测不一致，
+  故不计入实测数。判定矩阵行数不等于物理工况仿真数；断言通过不等于实体工程安全。
+  完整证据字段与哈希见 <a href="standards/verification-record-schema.md">验证记录格式标准</a>。</p>
+
   <h2>04 / 工程证据链</h2>
   <p class="lead">工程设计主张 → 物理模型与边界条件 → 可复算程序 → 自动化测试与数值收敛 → 物理模型校核 → "
   "工程审查与验收判据 → 可追溯验证报告。这条证据链是 oceanverify 的核心资产。</p>
+
+  <h2>04b / 标准与格式文件</h2>
+  <table>
+    <tr><th>文件</th><th>说明</th></tr>
+    <tr><td><a href="standards/verification-standard.md">工程验证总标准</a></td><td>六项强制内容与公开层禁止项</td></tr>
+    <tr><td><a href="standards/status-definitions.md">状态定义</a></td><td>NOT_RUN/PASS/FAIL/BLOCKED 等与范围标签</td></tr>
+    <tr><td><a href="standards/evidence-standard.md">证据格式规范</a></td><td>证据链与公开记录字段</td></tr>
+    <tr><td><a href="standards/units-and-boundaries.md">单位与边界规范</a></td><td>结论与边界同时给出</td></tr>
+    <tr><td><a href="standards/verification-record-schema.md">验证记录格式标准</a></td><td>verification.json 字段与五状态</td></tr>
+    <tr><td><a href="standards/hash-provenance.md">哈希存证说明</a></td><td>五要素各司其职，不互相替代</td></tr>
+    <tr><td><a href="standards/review-roles.md">独立审查角色</a></td><td>作者自测与独立审查分离</td></tr>
+    <tr><td><a href="registry/projects.json">项目登记</a></td><td>仅公开可核验字段</td></tr>
+  </table>
+
+  <h2>04c / 存证与审查原则</h2>
+  <p class="lead">SHA-256 验证文件是否改变、Git 提交追溯源码版本、时间戳记录文件存在时间、
+  数字签名确认签署者与完整性、独立审查确认技术内容合理——五者作用不同，
+  不可因报告带有哈希就认定物理模型正确。作者自测不得标记为独立审查。</p>
+  <p class="note">本站同时展示失败与边界：未收敛、超出适用范围、未校核的材料模型、
+  被否决的工程主张均予保留记录。只展示成功的验证网站不具备工程可信度。</p>
 
   <h2>05 / 开放参与</h2>
   <p class="lead">下载公开方法层材料复算、提交测试结果、参与技术审查。所有性能结论须同时给出边界条件；"
   "超出边界的结果标记为 BLOCKED，不作外推。本站不发放工程安全证书，不对物理安全作担保。</p>
 
-  <div class="note">标准规范详见 <code>standards/</code>；项目登记见 <code>registry/projects.json</code>。"
+  <div class="note">标准规范与格式文件见上方导航；项目登记见 <code>registry/projects.json</code>；验证记录格式见 <code>standards/verification-record-schema.md</code>。"
   "公开事实以各验证页与官方平台公布内容为准。</div>
 </main>
 <!-- ===== SINOSHOP GLOBAL FOOTER v1 · 单一数据源 · 全站统一相互链接 ===== -->
