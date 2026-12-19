@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sinoshop.org/oceanverify/schemas/run-manifest.schema.json",
+  "title": "OceanVerify 运行清单",
+  "description": "机器可读的运行清单格式。统计字段由运行器自动填入，不接受人工填报；本 Schema 不含任何实测值。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "source_commit",
+    "runtime",
+    "test_summary",
+    "exit_code",
+    "result_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string",
+      "enum": [
+        "BEIDOU7",
+        "SINOSFT",
+        "SINOTIDE",
+        "SINOPORT"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "python_version",
+        "platform"
+      ],
+      "properties": {
+        "python_version": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "test_summary": {
+      "type": "object",
+      "required": [
+        "scripts_total",
+        "assertions_total",
+        "passed",
+        "failed",
+        "blocked"
+      ],
+      "properties": {
+        "scripts_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assertions_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "exit_code": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "result_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}
