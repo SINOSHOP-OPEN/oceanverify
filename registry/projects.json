@@ -1,7 +1,7 @@
 {
   "platform": "SINOSHOP",
   "platform_module": "oceanverify",
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "status_policy": "PUBLIC_VERIFIABLE_ONLY",
   "note": "仅登记公开可核验字段；不记录开发进度或流转状态；入口均经实测可达。",
   "projects": [
@@ -10,28 +10,74 @@
       "name": "北斗七星酒店定深悬浮旋转发电技术",
       "category": "floating_system",
       "public_entry": "https://open.sinoshop.org/beidou7-opensource/",
-      "public_verifiable": "有公开方法层与判定复算入口"
+      "public_verifiable": "有公开方法层与判定复算入口",
+      "verification_scope": "方法层判定逻辑布尔复算（非物理场仿真）",
+      "evidence_type": "PUBLIC_METHOD_PAGE_AND_REPLAY_MATRIX",
+      "evidence_links": [
+        "https://open.sinoshop.org/beidou7-opensource/"
+      ],
+      "unassessed": [
+        "静水浮力平衡规则占位项（恒真，按未评估处理）",
+        "物理模型有效性",
+        "实体试验与第三方数据",
+        "工程规范符合性"
+      ],
+      "level_status": "NOT_ASSIGNED_PUBLICLY"
     },
     {
       "id": "SINOSFT",
       "name": "SinoSFT 跨海悬浮隧道",
       "category": "submerged_tunnel",
       "public_entry": "https://github.com/SINOSHOP-OPEN/sinosft",
-      "public_verifiable": "有公开验证仓库与断言复算记录（社区栏目与验证入口分离）"
+      "public_verifiable": "有公开验证仓库与断言复算记录（社区栏目与验证入口分离）",
+      "verification_scope": "程序与断言复算（公开脚本）",
+      "evidence_type": "PUBLIC_SOURCE_AND_ASSERTION_RUN",
+      "evidence_links": [
+        "https://github.com/SINOSHOP-OPEN/sinosft"
+      ],
+      "unassessed": [
+        "物理模型有效性",
+        "实体试验与第三方数据",
+        "工程规范符合性"
+      ],
+      "level_status": "NOT_ASSIGNED_PUBLICLY"
     },
     {
       "id": "SINOTIDE",
       "name": "SinoTide 潮汐能源系统",
       "category": "tidal_energy",
       "public_entry": "https://github.com/SINOSHOP-OPEN/SinoTide",
-      "public_verifiable": "有公开工程仓库"
+      "public_verifiable": "有公开工程仓库",
+      "verification_scope": "水力与能量断言（程序层）",
+      "evidence_type": "PUBLIC_SOURCE_AND_ASSERTION_RUN",
+      "evidence_links": [
+        "https://github.com/SINOSHOP-OPEN/SinoTide"
+      ],
+      "unassessed": [
+        "物理模型有效性",
+        "场地运行数据",
+        "工程规范符合性"
+      ],
+      "level_status": "NOT_ASSIGNED_PUBLICLY"
     },
     {
       "id": "SINOPORT",
       "name": "SinoPORT 可移动抗台风悬浮港",
       "category": "floating_port",
       "public_entry": "https://github.com/SINOSHOP-OPEN/SinoPORT",
-      "public_verifiable": "有公开工程仓库"
+      "public_verifiable": "有公开工程仓库",
+      "verification_scope": "仅公开仓库入口；无公开实测记录",
+      "evidence_type": "MANIFEST_DECLARED",
+      "evidence_links": [
+        "https://github.com/SINOSHOP-OPEN/SinoPORT"
+      ],
+      "unassessed": [
+        "全部项数未实测",
+        "物理模型有效性",
+        "实体试验与第三方数据",
+        "工程规范符合性"
+      ],
+      "level_status": "NOT_ASSIGNED_PUBLICLY"
     }
   ],
   "measurement_policy": {
@@ -41,12 +87,14 @@
       "SINOSFT": {
         "measured": 512,
         "nature": "程序与断言复算",
-        "status": "PUBLIC_MEASURED"
+        "status": "PUBLIC_MEASURED",
+        "unit": "项断言"
       },
       "SINOTIDE": {
         "measured": 35,
         "nature": "水力与能量断言",
-        "status": "PUBLIC_MEASURED"
+        "status": "PUBLIC_MEASURED",
+        "unit": "项断言"
       },
       "BEIDOU7": {
         "measured": 19720,
@@ -57,8 +105,16 @@
       "SINOPORT": {
         "manifest_claim": 361,
         "status": "MANIFEST_UNVERIFIED",
-        "note": "声明与实测不一致，不计入实测数"
+        "note": "声明与实测不一致，不计入实测数",
+        "measured": null,
+        "unit": "项（声明值）",
+        "included_in_measured": false
       }
     }
+  },
+  "fact_card_policy": {
+    "rule": "事实卡字段只登记公开可核验事实；E/P 等级不由计数推算，未发布经独立审查的等级结论时标注 未发布。",
+    "physical_validation": "NOT_ESTABLISHED_BY_PUBLIC_RECORD",
+    "evidence_grade_policy": "NO_LEVEL_ASSIGNED_WITHOUT_REVIEWED_RECORD"
   }
 }
