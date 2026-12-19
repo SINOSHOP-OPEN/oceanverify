@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工程可信验证中心 · SINOSHOP OceanVerify</title>
-<meta name="description" content="SINOSHOP 工程可信验证入口：验证标准、E1–E5/P1–P5 双轴、状态模型、项目登记、可复算证据与发布完整性仪表板。">
+<meta name="description" content="SINOSHOP 工程可信验证入口：验证制度、E1–E5/P1–P5 双轴、状态模型、统一验证事实卡、公开证据下载中心、外部复算指南、失败记录与发布完整性仪表板。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#070d1f,#0f1b3a);color:#e6edf7;min-height:100vh}
@@ -63,6 +63,21 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
 .epp td.cell{color:#48597a}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .chip{font-size:12px;border:1px solid rgba(120,160,220,.28);border-radius:8px;padding:2px 9px;color:#c9d6e8;background:rgba(255,255,255,.03)}
+.fact-dl{margin:10px 0 0}
+.fact-dl dt{font-size:11.5px;color:#4ea8ff;letter-spacing:.5px;margin-top:9px}
+.fact-dl dd{margin:2px 0 0;font-size:12.5px;color:#a9bcd6;line-height:1.7}
+.linkline{margin-top:11px;display:flex;flex-wrap:wrap;gap:10px}
+.linkline a{font-size:12.5px;color:#8ec5ff}
+.pub dl{display:grid;grid-template-columns:220px 1fr;gap:7px 14px;margin:12px 0 0;font-size:13px}
+.pub dt{color:#4ea8ff}
+.pub dd{margin:0;color:#c9d6e8;word-break:break-all}
+.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:0 0 12px 34px;color:#c9d6e8;font-size:13.5px;line-height:1.8}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(78,168,255,.55);color:#4ea8ff;font-size:12px;text-align:center;line-height:21px}
+pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.65;overflow:auto;color:#b9cbe4;margin:10px 0 0}
+.cat{display:inline-block;font-size:11px;letter-spacing:.4px;color:#7fe0c0;border:1px solid rgba(127,224,192,.35);border-radius:8px;padding:1px 7px;white-space:nowrap}
+.cat.warn{color:#e5c05a;border-color:rgba(229,192,90,.4)}
+.cat.bad{color:#ff9c9c;border-color:rgba(255,120,120,.4)}
 @media(max-width:760px){.grid,.dash-grid,.hero-stats{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
@@ -79,7 +94,7 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
 <main class="wrap">
   <header class="hero">
     <div class="kicker">SINOSHOP · ENGINEERING TRUST · OCEANVERIFY</div>
-    <h1>OceanVerify 工程可信验证中心 · V2.3</h1>
+    <h1>OceanVerify 工程可信验证中心 · V2.4</h1>
     <div class="layer">② 工程可信验证层</div>
     <p class="lead">以统一的验证标准、证据格式、状态模型和版本追溯机制，让公开工程主张能够被检查、复算和独立审查。本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
     <div class="hero-stats" aria-label="制度概览">
@@ -92,6 +107,8 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
       <a class="btn primary" href="#standards">验证标准</a>
       <a class="btn" href="#projects">工程项目</a>
       <a class="btn" href="#release-integrity">验证记录</a>
+      <a class="btn" href="#evidence-center">证据中心</a>
+      <a class="btn" href="#reproduce">复算指南</a>
       <a class="btn" href="https://github.com/SINOSHOP-OPEN/oceanverify-engine">下载验证引擎</a>
     </div>
     <p class="note tight">E/P 双轴独立，不合并为总分。软件测试通过不代表物理有效、结构安全或规范符合。状态口径：本页只标注「公开可核验」事实（如是否设有公开复算入口），不发布任何开发进度或流转状态；PASS 一律由脚本判定并带范围标签，不接受人工手写。</p>
@@ -142,24 +159,76 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   </div>
   <p class="note">哈希一致仅证明文件与指定摘要一致，不证明模型正确或工程安全；CI 成功仅证明对应工作流的检查完成，不代表物理模型通过验证。E/P 等级不由本仪表板自动推算，只读取经审查的公开记录。字段规范见 <a href="standards/version-compatibility.md">版本兼容规则</a> 与 <a href="standards/automated-acceptance.md">自身验收测试</a>。</p>
 
-  <h2 id="projects">01 / 工程项目总览</h2>
-  <div class="grid">
-    <a class="card" href="https://open.sinoshop.org/beidou7-opensource/"><div class="code">BEIDOU7</div><b>定深悬浮旋转发电技术</b>
-      <span>水面浮式平台系统的判定逻辑复算案例。公开方法层与布尔判定，含四引擎判定矩阵说明；判定矩阵为语义档位布尔复算，不等于物理场仿真。</span>
-      <span class="tag">公开方法复算案例</span></a>
-    <a class="card" href="https://github.com/SINOSHOP-OPEN/sinosft"><div class="code">SINOSFT</div><b>跨海悬浮隧道工程</b>
-      <span>悬浮隧道结构体系的公开验证案例。以可复算断言描述工程主张，边界条件随结论一并给出。</span>
-      <span class="tag">公开复算入口</span></a>
-    <a class="card" href="https://github.com/SINOSHOP-OPEN/SinoTide"><div class="code">SINOTIDE</div><b>潮汐能源系统</b>
-      <span>潮汐能量获取系统的公开工程仓库入口。本站只标注公开入口与方法层边界，不含实现层参数。</span>
-      <span class="tag">公开工程仓库</span></a>
-    <a class="card" href="https://github.com/SINOSHOP-OPEN/SinoPORT"><div class="code">SINOPORT</div><b>可移动抗台风悬浮港</b>
-      <span>悬浮港工程系统的公开工程仓库入口。工程主张的可信边界以各验证页声明为准。</span>
-      <span class="tag">公开工程仓库</span><span class="tag warn">MANIFEST 声明 · 未实测 · 不计入实测</span></a>
+  <h2 id="publication-integrity">01 / Publication Integrity（发布页与源文件一致性）</h2>
+  <p class="lead" style="font-size:14.5px">本区块把浏览器实际收到的部署页正文与 GitHub 公开源文件 <code>index.html</code> 的正文分别摘要比较，由机器判定发布页是否与源文件一致。它只说明网页发布完整性，不代表工程模型或技术主张通过验证。</p>
+  <div class="dash-card pub">
+    <dl>
+      <dt>Published Version</dt><dd id="pub-version">V2.4（本页自声明）</dd>
+      <dt>Source Repository</dt><dd>SINOSHOP-OPEN/oceanverify · main · <a href="https://github.com/SINOSHOP-OPEN/oceanverify/blob/main/index.html">index.html</a></dd>
+      <dt>Source Commit</dt><dd id="pub-commit">读取中…</dd>
+      <dt>Source File SHA-256</dt><dd id="pub-source-hash">读取中…</dd>
+      <dt>Page Text SHA-256</dt><dd id="pub-page-hash">读取中…</dd>
+      <dt>Deployment Check</dt><dd id="pub-deploy">未核验</dd>
+      <dt>Cache Status</dt><dd id="pub-cache">未核验</dd>
+      <dt>Checked At</dt><dd id="pub-checked">—</dd>
+    </dl>
   </div>
-  <p class="note tight">BEIDOU7 公开判定引擎中的「静水浮力平衡」（J02）为规则占位项（恒真），按未评估处理，不作为物理验证通过的结论；判定矩阵为语义档位的布尔复算，不等于物理场仿真。</p>
+  <p class="note">比较口径：对部署页与源文件各自的 <code>main</code> 区域文本做空白规范化后计算 SHA-256。CDN 注入脚本、缓存头等与正文无关的差异不计入。比较不一致时显示 MISMATCH，可能原因包括发布延迟、缓存或边缘改写，此时以 GitHub 源文件与认证 API 为准；读取失败显示未获取 / 未核验，不以 0 或旧值代替。</p>
 
-  <h2 id="standards">02 / 标准与格式文件</h2>
+  <h2 id="projects">02 / 工程项目与统一验证事实卡</h2>
+  <p class="lead" style="font-size:14.5px">所有项目使用同一种事实卡结构：验证范围、证据类型、公开计数、E/P 等级状态、未评估事项与证据入口。字段与 <a href="registry/projects.json">registry/projects.json</a> 一一对应，本页下方脚本会现场核对双方是否一致。E/P 等级不会因测试数量增加而自动推算或升级。</p>
+  <div class="grid">
+    <article class="card fact" data-pid="BEIDOU7" data-measured="19720" style="cursor:default">
+      <div class="code">BEIDOU7</div><b>定深悬浮旋转发电技术</b>
+      <dl class="fact-dl">
+        <dt>验证范围</dt><dd>方法层判定逻辑布尔复算（非物理场仿真）</dd>
+        <dt>证据类型</dt><dd>公开方法案例页 + 四引擎判定矩阵</dd>
+        <dt>公开计数</dt><dd>19,720 行判定矩阵（PUBLIC_MEASURED）</dd>
+        <dt>E/P 等级</dt><dd>未发布（NOT_ASSIGNED_PUBLICLY，不由计数推算）</dd>
+        <dt>未被公开证据确立</dt><dd>物理模型有效性、实体试验、规范符合性</dd>
+        <dt>未评估事项</dt><dd>静水浮力平衡规则占位项（恒真，按未评估处理）</dd>
+      </dl>
+      <div class="linkline"><a href="https://open.sinoshop.org/beidou7-opensource/">公开方法案例页</a><a href="#boundaries">判定口径限制</a></div>
+    </article>
+    <article class="card fact" data-pid="SINOSFT" data-measured="512" style="cursor:default">
+      <div class="code">SINOSFT</div><b>跨海悬浮隧道工程</b>
+      <dl class="fact-dl">
+        <dt>验证范围</dt><dd>程序与断言复算（公开脚本）</dd>
+        <dt>证据类型</dt><dd>公开源码 + 断言运行记录</dd>
+        <dt>公开计数</dt><dd>512 项断言 / 15 支公开脚本（PUBLIC_MEASURED）</dd>
+        <dt>E/P 等级</dt><dd>未发布（NOT_ASSIGNED_PUBLICLY，不由计数推算）</dd>
+        <dt>未被公开证据确立</dt><dd>物理模型有效性、实体试验、规范符合性</dd>
+      </dl>
+      <div class="linkline"><a href="https://github.com/SINOSHOP-OPEN/sinosft">公开验证仓库</a></div>
+    </article>
+    <article class="card fact" data-pid="SINOTIDE" data-measured="35" style="cursor:default">
+      <div class="code">SINOTIDE</div><b>潮汐能源系统</b>
+      <dl class="fact-dl">
+        <dt>验证范围</dt><dd>水力与能量断言（程序层）</dd>
+        <dt>证据类型</dt><dd>公开源码 + 断言运行记录</dd>
+        <dt>公开计数</dt><dd>35 项断言（PUBLIC_MEASURED）</dd>
+        <dt>E/P 等级</dt><dd>未发布（NOT_ASSIGNED_PUBLICLY，不由计数推算）</dd>
+        <dt>未被公开证据确立</dt><dd>物理模型有效性、场地运行数据、规范符合性</dd>
+      </dl>
+      <div class="linkline"><a href="https://github.com/SINOSHOP-OPEN/SinoTide">公开工程仓库</a></div>
+    </article>
+    <article class="card fact" data-pid="SINOPORT" data-measured="" data-manifest="361" style="cursor:default">
+      <div class="code">SINOPORT</div><b>可移动抗台风悬浮港</b>
+      <dl class="fact-dl">
+        <dt>验证范围</dt><dd>仅公开仓库入口，无公开实测记录</dd>
+        <dt>证据类型</dt><dd>MANIFEST_DECLARED（声明登记）</dd>
+        <dt>公开计数</dt><dd>计入实测 0 项；声明 361 项未实测</dd>
+        <dt>E/P 等级</dt><dd>未发布（NOT_ASSIGNED_PUBLICLY）</dd>
+        <dt>未被公开证据确立</dt><dd>全部计数未实测、物理模型有效性、实体试验、规范符合性</dd>
+      </dl>
+      <div class="linkline"><a href="https://github.com/SINOSHOP-OPEN/SinoPORT">公开工程仓库</a></div>
+      <div class="chips"><span class="tag warn">MANIFEST 声明 · 未实测</span></div>
+    </article>
+  </div>
+  <p class="note tight" id="fact-sync">事实卡与登记表核对：读取中…</p>
+  <p class="note tight">SINOPORT 的 361 项属 MANIFEST 声明，与运行器实测不一致，标注「MANIFEST 声明 · 未实测」且不计入实测统计；BEIDOU7 公开判定引擎中的「静水浮力平衡」（J02）为规则占位项（恒真），按未评估处理，不作为物理验证通过的结论；判定矩阵为语义档位的布尔复算，不等于物理场仿真。</p>
+
+  <h2 id="standards">03 / 标准与格式文件</h2>
   <p class="lead" style="font-size:14.5px">按用途分为三类：规范性标准是必须遵循的验证规则；机器可读 Schema 定义记录字段；辅助实施文件说明如何执行、追溯与存证。项目登记另见 <a href="registry/projects.json">registry/projects.json</a>。</p>
   <div class="group-label">01 · 规范性标准（7）</div>
   <table>
@@ -190,7 +259,7 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
     <tr><td><a href="standards/open-architecture.md">开放式架构说明</a></td><td>六层分工、八模块公开接口</td></tr>
   </table>
 
-  <h2 id="axes">03 / 双轴验证模型（E1–E5 × P1–P5）</h2>
+  <h2 id="axes">04 / 双轴验证模型（E1–E5 × P1–P5）</h2>
   <h3 style="font-size:15px;margin:18px 0 4px;color:#e6edf7">A 轴 · 工程验证成熟度（E1–E5）</h3>
   <table>
     <tr><th>等级</th><th>名称</th><th>核验对象</th></tr>
@@ -221,7 +290,7 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   </table>
   <p class="note tight">矩阵为制度结构示意：每个格子是一个独立记录位置，不合成总分，也不代表该等级已经取得。一个模型可处于 E2 但具有 P4 独立复算证据；这不代表达到 E4 验证声明符合性，也不代表取得工程安全结论。两轴不可混用。详见 <a href="standards/level-gates.md">等级门槛与双轴矩阵</a>。</p>
 
-  <h2 id="status">04 / 验证状态模型（执行状态与判定结果分离）</h2>
+  <h2 id="status">05 / 验证状态模型（执行状态与判定结果分离）</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card" style="cursor:default">
       <div class="code">EXECUTION STATUS</div>
@@ -239,7 +308,75 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   <p class="lead" style="font-size:14px;margin-top:12px">每个验证项目独立持有五个状态字段：<code>model_status</code>、<code>test_status</code>、<code>evidence_status</code>、<code>review_status</code>、<code>deployment_status</code>。审查未完成不得标记为整体 PASS。</p>
   <p class="note tight">PASS 必须带验证范围，例如 <code>CODE_TEST_PASS</code>、<code>MASS_CONSERVATION_PASS</code>、<code>NUMERICAL_CONVERGENCE_PASS</code>、<code>PHYSICAL_VALIDATION_PASS</code>、<code>ENGINEERING_REVIEW_PASS</code>。不出现无范围的绿色 PASS。规则详见 <a href="standards/status-definitions.md">状态定义标准</a> 与 <a href="standards/status-model.md">双层状态模型</a>。</p>
 
-  <h2 id="records">05 / 公开可核验的验证记录</h2>
+  <h2 id="evidence-center">06 / 公开证据下载中心（Public Evidence Center）</h2>
+  <p class="lead" style="font-size:14.5px">本中心只列出确实存在、可直接下载的公开文件；证据按类别分列，单文件独立下载，不打包成一份汇总报告，便于逐项复算、引用与长期存档。每份公开文件的摘要见 <a href="registry/SHA256SUMS">registry/SHA256SUMS</a>，其值由构建脚本对实际文件字节计算。</p>
+  <table>
+    <tr><th>证据类别</th><th>内容</th><th>下载入口</th><th>性质</th></tr>
+    <tr><td>Source · 规范性标准</td><td>7 份验证规则文件</td><td><a href="#standards">03 节标准清单</a></td><td>方法层规则</td></tr>
+    <tr><td>Schema</td><td>2 份机器可读 Schema</td><td><a href="schemas/verification.schema.json">verification.schema.json</a> · <a href="schemas/run-manifest.schema.json">run-manifest.schema.json</a></td><td>记录字段定义</td></tr>
+    <tr><td>公开验证事实</td><td>各项目实测计数、验证范围与未评估事项</td><td><a href="registry/projects.json">registry/projects.json</a></td><td>公开可核验事实</td></tr>
+    <tr><td>Traceability</td><td>阶段定义与追溯接口</td><td><a href="standards/traceability.md">standards/traceability.md</a></td><td>主张→证据关系</td></tr>
+    <tr><td>Integrity Records</td><td>公开文件 SHA-256 清单</td><td><a href="registry/SHA256SUMS">registry/SHA256SUMS</a></td><td>完整性清单</td></tr>
+    <tr><td>Engine</td><td>执行引擎源码与发布记录</td><td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine">oceanverify-engine</a></td><td>实现层（通用方法）</td></tr>
+  </table>
+  <div class="group-label">证据记录字段（Evidence Record）</div>
+  <table>
+    <tr><th>字段</th><th>含义</th><th>本站当前取值口径</th></tr>
+    <tr><td>Evidence ID</td><td>唯一证据标识</td><td>相对路径 + 类别（如 registry/SHA256SUMS）</td></tr>
+    <tr><td>Project ID</td><td>所属项目</td><td>BEIDOU7 / SINOSFT / SINOTIDE / SINOPORT</td></tr>
+    <tr><td>Evidence Type</td><td>证据类型</td><td>见各项目事实卡</td></tr>
+    <tr><td>Source Commit</td><td>来源提交</td><td>本仓 main 提交（见页首 Publication Integrity）</td></tr>
+    <tr><td>Artifact SHA-256</td><td>文件摘要</td><td>见 registry/SHA256SUMS</td></tr>
+    <tr><td>Generated At</td><td>生成时间</td><td>以 Git 提交时间与摘要清单为准</td></tr>
+    <tr><td>Verification Scope</td><td>适用范围</td><td>方法层 / 程序断言 / 判定逻辑复算</td></tr>
+    <tr><td>Download URI</td><td>公开地址</td><td>各文件链接</td></tr>
+    <tr><td>Signature Status</td><td>签名状态</td><td>NOT_SIGNED（当前未启用数字签名）</td></tr>
+  </table>
+  <div class="group-label">如何验证下载的文件</div>
+  <ol class="steps">
+    <li>打开 <a href="registry/SHA256SUMS">registry/SHA256SUMS</a>，找到目标文件对应的 64 位十六进制摘要。</li>
+    <li>Linux / macOS 执行 <code>sha256sum &lt;文件名&gt;</code>；Windows PowerShell 执行 <code>Get-FileHash &lt;文件名&gt; -Algorithm SHA256</code>。</li>
+    <li>两侧摘要逐字符一致 = 文件与清单相符；不一致 = 文件不同步或被改动，应重新下载并向公开仓库提交问题。</li>
+  </ol>
+  <p class="note tight">摘要一致证明文件与指定摘要相符，不证明技术内容正确。数字签名当前未启用：本站以 SHA-256 清单 + Git 提交追溯完整性，签名能力由执行引擎后续版本提供；在签名能力上线前，任何「已签名」表述均不成立。</p>
+
+  <h2 id="reproduce">07 / 外部独立复算指南（Reproduce）</h2>
+  <p class="lead" style="font-size:14.5px">面向外部工程师的四步独立复算流程。复算记录使用统一模板提交，便于后续审查；提交者自行执行的结果记为 NOT_REVIEWED，只有另一独立主体确认后才可记录为独立审查结果。</p>
+  <ol class="steps">
+    <li><b>获取公开材料</b>：取得项目公开仓库 / 方法页、验证范围声明与运行说明；只使用公开文件，不使用任何未公开参数。</li>
+    <li><b>核验来源完整性</b>：核对来源 Commit、文件 SHA-256（见证据下载中心）与适用范围，确认拿到的文件与声明版本一致。</li>
+    <li><b>独立执行复算</b>：在自有环境运行公开脚本或判定逻辑，记录软件版本、运行环境、输入标识与输出结果。</li>
+    <li><b>提交复算记录</b>：按下方模板生成独立运行清单，附输出摘要与限制说明，公开提交供后续审查。</li>
+  </ol>
+  <div class="group-label">外部复算记录模板（INDEPENDENT_REPLAY）</div>
+  <pre class="box">{
+  "record_type": "INDEPENDENT_REPLAY",
+  "project_id": "PUBLIC_PROJECT_ID",
+  "source_commit": "SOURCE_COMMIT",
+  "engine_version": "ENGINE_VERSION",
+  "environment": { "runtime": "RUNTIME_ID", "platform": "PLATFORM_ID" },
+  "input_digest": "INPUT_DIGEST",
+  "output_digest": "OUTPUT_DIGEST",
+  "replay_result": "NOT_REVIEWED",
+  "limitations": [],
+  "review_status": "NOT_REVIEWED"
+}</pre>
+  <p class="note tight">replay_result 与 review_status 的初始值必须是 NOT_REVIEWED。复算通过只表示在声明范围内结果可复现，不等于物理模型有效、结构安全或规范符合；复算失败同样必须保留记录，不得删除或改写为通过。</p>
+
+  <h2 id="boundaries">08 / 失败记录与验证限制</h2>
+  <p class="lead" style="font-size:14.5px">本站保留验证过程中的失败、未评估、证据不足与超出适用范围的记录；以下为已知限制与验证边界，按六类登记。不满足验收条件的结果不得被隐藏、删除或改写为成功；所有结论必须与实际验证范围、证据来源和适用限制共同展示。</p>
+  <table>
+    <tr><th>类别</th><th>公开定义</th><th>本站已登记情形</th></tr>
+    <tr><td><span class="cat warn">NOT_ASSESSED</span></td><td>尚未评估</td><td>BEIDOU7 的 J02「静水浮力平衡」为规则占位项（恒真），按未评估处理，不计为物理验证通过。</td></tr>
+    <tr><td><span class="cat warn">NOT_MEASURED</span></td><td>尚未实测</td><td>SINOPORT 的 361 项属 MANIFEST 声明，无公开实测记录，不计入实测数量。</td></tr>
+    <tr><td><span class="cat warn">INSUFFICIENT_EVIDENCE</span></td><td>证据不足</td><td>各项目物理模型有效性、实体试验与第三方数据、工程规范符合性均无公开证据，标为证据不足。</td></tr>
+    <tr><td><span class="cat bad">REPRODUCTION_MISMATCH</span></td><td>独立复算或实测与声明不一致</td><td>SINOPORT 的 MANIFEST 声明计数与运行器实测不一致，按实测为准并保留声明原始值 361。</td></tr>
+    <tr><td><span class="cat">OUT_OF_SCOPE</span></td><td>超出验证范围</td><td>超出声明边界条件的结果不适用本站验证结论，不作外推；本站不判定工程规范符合性。</td></tr>
+    <tr><td><span class="cat">REJECTED_CLAIM</span></td><td>主张未被接受</td><td>目前无公开登记的 REJECTED_CLAIM 记录；如出现将按同一规则完整登记。</td></tr>
+  </table>
+  <p class="note tight">本站不发放工程安全证书，不对物理安全作担保。尚未取得独立审查证据时，相关主张标为 BLOCKED 或 REVIEW_REQUIRED，不外推为 PASS。判定为不适用或超范围时，结论必须与其边界条件同时给出。</p>
+
+  <h2 id="records">09 / 公开可核验的验证记录</h2>
   <p class="lead">以下为各工程仓库已公开、可独立复算的验证事实；数字来自实际运行结果，非宣传填报。MANIFEST 声明与实测不一致时，以实测为准并如实标注。</p>
   <table>
     <tr><th>工程项目</th><th>公开验证事实</th><th>性质</th><th>证据入口</th></tr>
@@ -249,23 +386,12 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   </table>
   <p class="note tight">口径说明：SINOPORT 公开仓 MANIFEST 曾声明 361 项，与运行器实测不一致，故不计入实测数。判定矩阵行数不等于物理工况仿真数；断言通过不等于实体工程安全。完整证据字段与哈希见 <a href="standards/verification-record-schema.md">验证记录格式标准</a>。</p>
 
-  <h2 id="boundaries">06 / 已知限制与验证边界</h2>
-  <table>
-    <tr><th>边界类别</th><th>本站公开状态</th></tr>
-    <tr><td>尚未评估</td><td>BEIDOU7 的 J02「静水浮力平衡」为规则占位项（恒真），按未评估处理，不计为物理验证通过。</td></tr>
-    <tr><td>声明未实测</td><td>SINOPORT 的 361 项属 MANIFEST 声明、未实测，不计入实测数量。</td></tr>
-    <tr><td>证据不足 / 等待独立审查</td><td>未取得相应等级证据的主张标为 BLOCKED 或 REVIEW_REQUIRED，不外推为 PASS。</td></tr>
-    <tr><td>超出适用范围</td><td>超出声明边界条件的结果标记为 BLOCKED，不作外推。</td></tr>
-    <tr><td>不适用 / 不提供</td><td>本站不发放工程安全证书，不对物理安全作担保；不判定工程规范符合性。</td></tr>
-  </table>
-  <p class="note tight">本站同时展示失败与边界：未收敛、超出适用范围、未校核的材料模型、被否决的工程主张均予保留记录。只展示成功的验证网站不具备工程可信度。</p>
-
-  <h2 id="evidence-chain">07 / 工程证据链与存证原则</h2>
+  <h2 id="evidence-chain">10 / 工程证据链与存证原则</h2>
   <p class="lead">工程设计主张 → 物理模型与边界条件 → 可复算程序 → 自动化测试与数值收敛 → 物理模型校核 → 工程审查与验收判据 → 可追溯验证报告。这条证据链是 oceanverify 的核心资产。</p>
   <p class="lead" style="font-size:14px">SHA-256 验证文件是否改变、Git 提交追溯源码版本、时间戳记录文件存在时间、数字签名确认签署者与完整性、独立审查确认技术内容合理——五者作用不同，不可因报告带有哈希就认定物理模型正确。作者自测不得标记为独立审查。</p>
   <p class="note tight">数值计算按方程正确求解（Verification）与所用方程描述真实物理（Validation）严格区分。本站不宣称符合任何工程规范。详见 <a href="standards/hash-provenance.md">哈希存证说明</a> 与 <a href="standards/review-standard.md">独立审查标准</a>。</p>
 
-  <h2 id="participate">08 / 开放参与</h2>
+  <h2 id="participate">11 / 开放参与</h2>
   <p class="lead">下载公开方法层材料复算、提交测试结果、参与技术审查。所有性能结论须同时给出边界条件；超出边界的结果标记为 BLOCKED，不作外推。本站不发放工程安全证书，不对物理安全作担保。</p>
   <div class="note">标准规范与格式文件见 <a href="#standards">02 节</a>；项目登记见 <code>registry/projects.json</code>；验证记录格式见 <code>standards/verification-record-schema.md</code>，正式 Schema 见 <code>schemas/</code>，版本关系见 <code>standards/version-compatibility.md</code>。公开事实以各验证页与官方平台公布内容为准。</div>
 </main>
@@ -377,6 +503,72 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
       } else { set('docs-status', '未核验（缺少 VERSION）', 'muted'); }
     }catch(e){ set('docs-status', '未核验（API 不可达）', 'muted'); }
     snapNow();
+  })();
+})();
+</script>
+<script>
+(function(){
+  var REPO = 'SINOSHOP-OPEN/oceanverify-engine';
+  function get(p){ return fetch('https://api.github.com/repos/' + REPO + '/' + p, {headers:{'Accept':'application/vnd.github+json'}}).then(function(r){ if(!r.ok){ throw new Error('HTTP ' + r.status); } return r.json(); }); }
+  function setp(id, txt, col){ var el = document.getElementById(id); if(el){ el.textContent = txt; if(col){ el.style.color = col; } } }
+  function normTxt(s){ return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function hex(buf){ var a = new Uint8Array(buf), o = '', i; for(i=0;i<a.length;i++){ o += ('0' + a[i].toString(16)).slice(-2); } return o; }
+  function b64bytes(s){ var bin = atob(String(s).replace(/\n/g, '')), u = new Uint8Array(bin.length), i; for(i=0;i<bin.length;i++){ u[i] = bin.charCodeAt(i); } return u; }
+  function mainText(html){ try{ var d = new DOMParser().parseFromString(html, 'text/html'); var m = d.querySelector('main'); return normTxt((m || d.body).textContent); }catch(e){ return ''; } }
+  function nowStr(){ try{ return new Date().toLocaleString('zh-CN', {hour12:false, timeZone:'Asia/Shanghai'}); }catch(e){ return String(new Date()); } }
+
+  // A0 · Publication Integrity：部署页正文摘要 vs GitHub 源文件正文摘要
+  (async function(){
+    try{
+      if(!(window.crypto && crypto.subtle && window.TextEncoder)){ setp('pub-deploy', '未核验（无安全上下文，无法本地计算摘要）', '#8fa3c4'); setp('pub-checked', nowStr(), '#c9d6e8'); return; }
+      var enc = new TextEncoder();
+      var selfUrl = location.href.split('#')[0];
+      selfUrl += (selfUrl.indexOf('?') >= 0 ? '&' : '?') + 'pubcheck=' + Date.now();
+      var r = await fetch(selfUrl, {cache:'no-store'});
+      if(!r.ok){ throw new Error('HTTP ' + r.status); }
+      var depHtml = await r.text();
+      var pageHash = hex(await crypto.subtle.digest('SHA-256', enc.encode(mainText(depHtml))));
+      setp('pub-page-hash', pageHash, '#c9d6e8');
+      var src = await get('contents/index.html');
+      var sb = b64bytes(src.content);
+      var srcHash = hex(await crypto.subtle.digest('SHA-256', sb));
+      setp('pub-source-hash', srcHash, '#c9d6e8');
+      var srcTextHash = hex(await crypto.subtle.digest('SHA-256', enc.encode(mainText(new TextDecoder('utf-8').decode(sb)))));
+      var same = (srcTextHash === pageHash);
+      setp('pub-deploy', same ? 'MATCH（部署页正文摘要 = 源文件正文摘要）' : 'MISMATCH（部署页正文与源文件不一致，可能缓存或发布延迟）', same ? '#7fe0c0' : '#e5c05a');
+      setp('pub-cache', same ? '未检出过期内容' : 'STALE / MISMATCH 可能', same ? '#7fe0c0' : '#e5c05a');
+      try{
+        var cs = await get('commits?path=index.html&per_page=1');
+        if(cs && cs.length){ setp('pub-commit', cs[0].sha, '#c9d6e8'); }
+        else { setp('pub-commit', '未获取（无提交记录）', '#8fa3c4'); }
+      }catch(e2){ setp('pub-commit', '未获取（API 不可达）', '#8fa3c4'); }
+    }catch(e){ setp('pub-deploy', '未核验（页面自取或 API 不可达）', '#8fa3c4'); setp('pub-cache', '未核验', '#8fa3c4'); }
+    setp('pub-checked', nowStr(), '#c9d6e8');
+  })();
+
+  // A1 · 事实卡与 registry/projects.json 现场核对
+  (async function(){
+    var el = document.getElementById('fact-sync');
+    if(!el){ return; }
+    try{
+      var r = await fetch('registry/projects.json', {cache:'no-store'});
+      if(!r.ok){ throw new Error('HTTP ' + r.status); }
+      var buf = await r.arrayBuffer();
+      var d = JSON.parse(new TextDecoder('utf-8').decode(buf));
+      var counts = (d.measurement_policy && d.measurement_policy.counts) || {};
+      var cards = document.querySelectorAll('.fact[data-pid]');
+      var ok = 0, bad = [], i;
+      for(i=0;i<cards.length;i++){
+        var pid = cards[i].getAttribute('data-pid');
+        var exp = cards[i].getAttribute('data-measured') || '';
+        var cm = counts[pid] || {};
+        var got = (cm.measured === null || cm.measured === undefined) ? '' : String(cm.measured);
+        if(String(exp) === got){ ok++; } else { bad.push(pid + '：页面 ' + exp + ' ≠ 登记 ' + got); }
+      }
+      var hash = '';
+      if(window.crypto && crypto.subtle){ hash = hex(await crypto.subtle.digest('SHA-256', buf)); }
+      el.innerHTML = '事实卡与 registry/projects.json 核对：' + (bad.length === 0 ? ('一致（' + ok + '/' + cards.length + '）') : ('不一致（' + bad.join('；') + '）')) + (hash ? '；登记表现场计算 SHA-256：<code>' + hash + '</code>' : '；SHA-256 未计算（需安全上下文）');
+    }catch(e){ el.textContent = '事实卡与登记表核对：未获取（registry/projects.json 不可达）'; }
   })();
 })();
 </script>
