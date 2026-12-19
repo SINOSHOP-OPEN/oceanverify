@@ -1,6 +1,6 @@
-# OceanVerify V2.5 · 工程可信验证中心
+# OceanVerify V2.6 · 工程可信验证中心
 
-> ② 工程可信验证层 · SINOSHOP 开放生态 · V2.5
+> ② 工程可信验证层 · SINOSHOP 开放生态 · V2.6
 
 ## 定位
 
@@ -84,6 +84,24 @@ V2.0 为增量升级，历史版本保留不删。
 - 全部维持零实现层参数、零内部开发状态、零源码下载的公开边界。
 - 配套：BEIDOU7 公开方法页同步更新（独立案例首屏、四引擎与矩阵卡片、J02 未评估提示、
   边界四块说明、去除无运行日志支持的「15 分钟」耗时宣称、统一导航）。
+
+## V2.6 新增（相对 V2.5）
+
+- 六项能力表新增「CI 状态（该提交）」逐项列：每行读取该能力源码路径最近一次提交
+  （`commits?path=`）对应的公开工作流运行（`actions/runs?head_sha=`），无运行记录显示
+  `NOT_AVAILABLE`，不手工标记完成；保留 main 最新提交与 CI 状态总览。
+- 修复能力表接口文档相对链接失效问题：改为指向引擎仓库
+  `SINOSHOP-OPEN/oceanverify-engine` 的 `standards/*.md` 公开文件（replay-contract、
+  signature-envelope、analysis-layers）。
+- 新增「13 / 独立审查与证据保障（Independent Audit & Evidence Assurance）」区块：
+  列出引擎 V1.2.8 审计检查 R6-01–R6-05，并链接公开标准 `standards/public-audit.md`、
+  能力登记表 `registry/capabilities.json` 与审计报告 `reports/public_audit_v1.2.8.json`
+  等公开证据；状态为 `AUDIT_PASS` / `AUDIT_FAIL` / `NOT_AVAILABLE`，由脚本实跑计算，
+  报告 `review_status` 始终为 `NOT_REVIEWED`。
+- 边界声明：审计由仓库脚本执行，不是第三方审计意见或认证；CI success 仅表示软件构建与
+  测试步骤完成，不等于工程技术验证通过；`AUDIT_PASS` 不是工程 PASS。
+- 引擎对应版本：V1.2.8（独立审计与证据保障，功能冻结，不新增分析算法）。
+- BEIDOU7 公开方法页同步补充「不自动继承其他模块验证结论或 CI 状态」声明。
 
 ## V2.5 新增（相对 V2.4）
 
