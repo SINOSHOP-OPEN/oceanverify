@@ -3,38 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工程可信验证 · SINOSHOP</title>
-<meta name="description" content="数值仿真、物理判据、工程断言与可复算报告的统一展示入口。承接 BEIDOU7、SinoSFT、SinoTide、SinoPORT 等开源验证案例。">
+<title>工程可信验证中心 · SINOSHOP OceanVerify</title>
+<meta name="description" content="SINOSHOP 工程可信验证入口：公开方法、独立复算、工程断言与可追溯证据。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#070d1f,#0f1b3a);color:#e6edf7;min-height:100vh}
-.wrap{max-width:920px;margin:0 auto;padding:72px 24px 40px}
+.wrap{max-width:1080px;margin:0 auto;padding:64px 24px 40px}
 .kicker{color:#4ea8ff;font-size:13px;letter-spacing:2px;margin-bottom:14px}
-h1{font-size:40px;margin:0 0 12px;font-weight:700}
-.layer{display:inline-block;border:1px solid rgba(78,168,255,.5);color:#4ea8ff;border-radius:20px;padding:4px 14px;font-size:13px;margin-bottom:22px}
-.lead{font-size:17px;line-height:1.9;color:#c9d6e8;max-width:720px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:38px}
-.card{background:rgba(255,255,255,.04);border:1px solid rgba(120,160,220,.18);border-radius:12px;padding:20px 22px;text-decoration:none;color:inherit;transition:.2s}
+h1{font-size:38px;margin:0 0 8px;font-weight:700}
+h2{font-size:20px;margin:44px 0 14px;color:#fff;border-left:3px solid #4ea8ff;padding-left:12px}
+.layer{display:inline-block;border:1px solid rgba(78,168,255,.5);color:#4ea8ff;border-radius:20px;padding:4px 14px;font-size:13px;margin-bottom:18px}
+.lead{font-size:16px;line-height:1.9;color:#c9d6e8;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.card{display:block;background:rgba(255,255,255,.04);border:1px solid rgba(120,160,220,.18);border-radius:12px;padding:20px 22px;text-decoration:none;color:inherit;transition:.2s}
 .card:hover{border-color:#4ea8ff;background:rgba(78,168,255,.08)}
 .card b{display:block;color:#fff;font-size:16px;margin-bottom:6px}
-.card span{color:#8fa3c4;font-size:13px}
-.note{margin-top:32px;color:#7d8ca8;font-size:13px;line-height:1.8;border-left:2px solid #4ea8ff;padding-left:14px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:30px}}
+.card .code{color:#4ea8ff;font-size:12px;letter-spacing:1px;margin-bottom:8px}
+.card span{color:#8fa3c4;font-size:13px;line-height:1.7;display:block}
+.tag{display:inline-block;font-size:11px;color:#7fe0c0;border:1px solid rgba(127,224,192,.35);border-radius:10px;padding:2px 8px;margin-top:8px}
+.note{margin-top:30px;color:#7d8ca8;font-size:13px;line-height:1.8;border-left:2px solid #4ea8ff;padding-left:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(120,160,220,.15);color:#c9d6e8;vertical-align:top}
+th{color:#4ea8ff;font-weight:600}
+code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="kicker">SINOSHOP · Engineering Verification</div>
-  <h1>工程可信验证</h1>
+  <div class="kicker">SINOSHOP · ENGINEERING TRUST · OCEANVERIFY</div>
+  <h1>工程可信验证中心</h1>
   <div class="layer">② 工程可信验证层</div>
-  <p class="lead">数值仿真、物理判据、工程断言与可复算报告的统一展示入口。承接 BEIDOU7、SinoSFT、SinoTide、SinoPORT 等开源验证案例。</p>
+  <p class="lead">每一项工程主张，都有可追溯的验证依据。公开方法、独立复算、工程证据、版本追溯。"
+  "本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
+  <p class="note">状态口径：本页只标注「公开可核验」事实（如是否设有公开复算入口），不发布任何开发进度或流转状态。"
+  "PASS 一律由脚本判定并带范围标签，不接受人工手写。</p>
+
+  <h2>01 / 工程项目总览</h2>
   <div class="grid">
-    <a class="card" href="https://open.sinoshop.org/"><b>开源验证展示中心</b><span>https://open.sinoshop.org/</span></a>
-    <a class="card" href="https://open.sinoshop.org/sinosft-opensource/"><b>SinoSFT 开源验证</b><span>https://open.sinoshop.org/sinosft-opensource/</span></a>
-    <a class="card" href="https://open.sinoshop.org/beidou7-opensource/"><b>BEIDOU7 开源验证</b><span>https://open.sinoshop.org/beidou7-opensource/</span></a>
-    <a class="card" href="https://sinoshop-open.github.io/webpage/"><b>官网首页</b><span>https://sinoshop-open.github.io/webpage/</span></a>
+    <a class="card" href="https://open.sinoshop.org/beidou7-opensource/"><div class="code">BEIDOU7</div><b>定深悬浮旋转发电技术</b>
+      <span>水面浮式平台系统的判定逻辑复算案例。公开方法层与布尔判定，含四引擎判定矩阵说明。</span>
+      <span class="tag">公开复算入口</span></a>
+    <a class="card" href="https://open.sinoshop.org/sinosft-opensource/"><div class="code">SINOSFT</div><b>跨海悬浮隧道工程</b>
+      <span>悬浮隧道结构体系的公开验证案例。以可复算断言描述工程主张，边界条件随结论一并给出。</span>
+      <span class="tag">公开复算入口</span></a>
+    <a class="card" href="https://github.com/SINOSHOP-OPEN/SinoTide"><div class="code">SINOTIDE</div><b>潮汐能源系统</b>
+      <span>潮汐能量获取系统的公开工程仓库入口。本站只标注公开入口与方法层边界，不含实现层参数。</span>
+      <span class="tag">公开工程仓库</span></a>
+    <a class="card" href="https://github.com/SINOSHOP-OPEN/SinoPORT"><div class="code">SINOPORT</div><b>可移动抗台风悬浮港</b>
+      <span>悬浮港工程系统的公开工程仓库入口。工程主张的可信边界以各验证页声明为准。</span>
+      <span class="tag">公开工程仓库</span></a>
   </div>
-  <p class="note">本站为公开入口导航页。工程主张的可信边界以各验证页声明为准；实现层参数不对外披露。</p>
+
+  <h2>02 / 验证标准（E1–E5）</h2>
+  <table>
+    <tr><th>等级</th><th>名称</th><th>核验对象</th></tr>
+    <tr><td>E1</td><td>程序正确性</td><td>源码可运行、断言可复现</td></tr>
+    <tr><td>E2</td><td>数值可信度</td><td>数值收敛与计算一致性</td></tr>
+    <tr><td>E3</td><td>物理模型有效性</td><td>模型假设与边界条件匹配</td></tr>
+    <tr><td>E4</td><td>工程符合性</td><td>公开主张与验证范围一致</td></tr>
+    <tr><td>E5</td><td>实际工程验证</td><td>实体工程数据核验（仅在具备外部权威数据时标注）</td></tr>
+  </table>
+
+  <h2>03 / 验证状态定义（脚本判定）</h2>
+  <table>
+    <tr><th>状态</th><th>含义</th></tr>
+    <tr><td><code>NOT_RUN</code></td><td>尚未执行</td></tr>
+    <tr><td><code>RUNNING</code></td><td>正在计算</td></tr>
+    <tr><td><code>PASS</code></td><td>指定验收条件通过（须带范围标签）</td></tr>
+    <tr><td><code>FAIL</code></td><td>指定验收条件不通过（保留失败记录）</td></tr>
+    <tr><td><code>BLOCKED</code></td><td>缺少必要条件</td></tr>
+    <tr><td><code>REVIEW_REQUIRED</code></td><td>等待独立审查</td></tr>
+  </table>
+  <p class="note">PASS 必须带验证范围，例如 <code>CODE_TEST_PASS</code>、<code>MASS_CONSERVATION_PASS</code>、"
+  "<code>NUMERICAL_CONVERGENCE_PASS</code>、<code>PHYSICAL_VALIDATION_PASS</code>、<code>ENGINEERING_REVIEW_PASS</code>。"
+  "不出现无范围的绿色 PASS。</p>
+
+  <h2>04 / 工程证据链</h2>
+  <p class="lead">工程设计主张 → 物理模型与边界条件 → 可复算程序 → 自动化测试与数值收敛 → 物理模型校核 → "
+  "工程审查与验收判据 → 可追溯验证报告。这条证据链是 oceanverify 的核心资产。</p>
+
+  <h2>05 / 开放参与</h2>
+  <p class="lead">下载公开方法层材料复算、提交测试结果、参与技术审查。所有性能结论须同时给出边界条件；"
+  "超出边界的结果标记为 BLOCKED，不作外推。本站不发放工程安全证书，不对物理安全作担保。</p>
+
+  <div class="note">标准规范详见 <code>standards/</code>；项目登记见 <code>registry/projects.json</code>。"
+  "公开事实以各验证页与官方平台公布内容为准。</div>
 </main>
 <!-- ===== SINOSHOP GLOBAL FOOTER v1 · 单一数据源 · 全站统一相互链接 ===== -->
 <footer class="sgf-footer" id="sgf-footer" data-sgf-version="1">
@@ -60,9 +114,9 @@ h1{font-size:40px;margin:0 0 12px;font-weight:700}
     </div>
     <div class="sgf-col">
       <h4>① 物理工程载体层</h4>
-      <a href="https://sinoshop.org/port/">SinoPORT 悬浮港</a>
-      <a href="https://sinoshop.org/sft/">SinoSFT 悬浮隧道</a>
-      <a href="https://sinoshop.org/tide/">SinoTide 潮汐能源</a>
+      <a href="https://sinoshop-open.github.io/webpage/port/">SinoPORT 悬浮港</a>
+      <a href="https://sinoshop-open.github.io/webpage/sft/">SinoSFT 悬浮隧道</a>
+      <a href="https://sinoshop-open.github.io/webpage/tide/">SinoTide 潮汐能源</a>
     </div>
     <div class="sgf-col">
       <h4>② 工程可信验证层</h4>
