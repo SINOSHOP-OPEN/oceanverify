@@ -16,8 +16,8 @@
       "id": "SINOSFT",
       "name": "SinoSFT 跨海悬浮隧道",
       "category": "submerged_tunnel",
-      "public_entry": "https://open.sinoshop.org/sinosft-opensource/",
-      "public_verifiable": "有公开验证案例入口"
+      "public_entry": "https://github.com/SINOSHOP-OPEN/sinosft",
+      "public_verifiable": "有公开验证仓库与断言复算记录（社区栏目与验证入口分离）"
     },
     {
       "id": "SINOTIDE",
