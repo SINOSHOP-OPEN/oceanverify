@@ -1,0 +1,37 @@
+{
+  "platform": "SINOSHOP",
+  "platform_module": "oceanverify",
+  "schema_version": "1.0",
+  "status_policy": "PUBLIC_VERIFIABLE_ONLY",
+  "note": "仅登记公开可核验字段；不记录开发进度或流转状态；入口均经实测可达。",
+  "projects": [
+    {
+      "id": "BEIDOU7",
+      "name": "北斗七星酒店定深悬浮旋转发电技术",
+      "category": "floating_system",
+      "public_entry": "https://open.sinoshop.org/beidou7-opensource/",
+      "public_verifiable": "有公开方法层与判定复算入口"
+    },
+    {
+      "id": "SINOSFT",
+      "name": "SinoSFT 跨海悬浮隧道",
+      "category": "submerged_tunnel",
+      "public_entry": "https://open.sinoshop.org/sinosft-opensource/",
+      "public_verifiable": "有公开验证案例入口"
+    },
+    {
+      "id": "SINOTIDE",
+      "name": "SinoTide 潮汐能源系统",
+      "category": "tidal_energy",
+      "public_entry": "https://github.com/SINOSHOP-OPEN/SinoTide",
+      "public_verifiable": "有公开工程仓库"
+    },
+    {
+      "id": "SINOPORT",
+      "name": "SinoPORT 可移动抗台风悬浮港",
+      "category": "floating_port",
+      "public_entry": "https://github.com/SINOSHOP-OPEN/SinoPORT",
+      "public_verifiable": "有公开工程仓库"
+    }
+  ]
+}
