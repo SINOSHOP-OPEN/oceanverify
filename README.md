@@ -1,6 +1,6 @@
-# OceanVerify V2.3 · 工程可信验证中心
+# OceanVerify V2.4 · 工程可信验证中心
 
-> ② 工程可信验证层 · SINOSHOP 开放生态 · V2.3
+> ② 工程可信验证层 · SINOSHOP 开放生态 · V2.4
 
 ## 定位
 
@@ -31,7 +31,8 @@ oceanverify/
 │   ├── evidence-standard.md       # 证据链与版本追溯
 │   └── units-and-boundaries.md    # 单位与边界条件规范
 └── registry/
-    └── projects.json              # 工程项目登记（仅公开字段）
+    ├── projects.json              # 工程项目登记与统一验证事实卡字段（仅公开字段）
+    └── SHA256SUMS                 # 公开文件 SHA-256 清单（构建脚本对实际字节计算）
 ```
 
 ## 部署要点（三条坑，务必遵守）
@@ -83,3 +84,24 @@ V2.0 为增量升级，历史版本保留不删。
 - 全部维持零实现层参数、零内部开发状态、零源码下载的公开边界。
 - 配套：BEIDOU7 公开方法页同步更新（独立案例首屏、四引擎与矩阵卡片、J02 未评估提示、
   边界四块说明、去除无运行日志支持的「15 分钟」耗时宣称、统一导航）。
+
+## V2.4 新增（相对 V2.3，P1 证据服务建设）
+
+- 新增 **Publication Integrity（发布页与源文件一致性）**：浏览器取回本页部署 HTML 与
+  GitHub 源文件 `index.html`，分别对 `main` 区域正文做空白规范化后计算 SHA-256 并比对，
+  显示 Source Commit、Source File SHA-256、Page Text SHA-256、Deployment Check、Cache Status
+  与 Checked At；不一致显示 MISMATCH，读取失败显示未获取 / 未核验。
+- 新增 **统一验证事实卡**：四个项目使用同一结构（验证范围 / 证据类型 / 公开计数 / E-P 等级状态 /
+  未被公开证据确立 / 未评估事项 / 证据入口）；`registry/projects.json` 升 schema 1.1，
+  页面脚本现场读取登记表核对计数并显示登记表现场计算的 SHA-256。
+- 明确 E/P 等级政策：等级不由测试数量推算，未发布经独立审查的等级结论时标注
+  `NOT_ASSIGNED_PUBLICLY`；事实卡只读已审查记录。
+- 新增 **公开证据下载中心**：按类别列出可直接下载的标准、Schema、登记表、追溯接口、
+  摘要清单与引擎仓库；给出证据记录字段口径（Signature Status = NOT_SIGNED）与
+  本机校验摘要步骤（`sha256sum` / `Get-FileHash`）。
+- 新增 **外部独立复算指南**：四步流程与 `INDEPENDENT_REPLAY` 记录模板，
+  `replay_result` / `review_status` 初始值固定为 `NOT_REVIEWED`。
+- 新增 **失败记录与验证限制**（六类：NOT_ASSESSED / NOT_MEASURED / INSUFFICIENT_EVIDENCE /
+  REPRODUCTION_MISMATCH / OUT_OF_SCOPE / REJECTED_CLAIM），登记本站真实情形，不删除历史。
+- 新增 `registry/SHA256SUMS`：覆盖 index.html、README.md、登记表、Schema 与标准文件。
+- 全部维持零实现层参数、零内部开发状态、零源码下载的公开边界。
