@@ -94,7 +94,7 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
 <main class="wrap">
   <header class="hero">
     <div class="kicker">SINOSHOP · ENGINEERING TRUST · OCEANVERIFY</div>
-    <h1>OceanVerify 工程可信验证中心 · V2.4</h1>
+    <h1>OceanVerify 工程可信验证中心 · V2.5</h1>
     <div class="layer">② 工程可信验证层</div>
     <p class="lead">以统一的验证标准、证据格式、状态模型和版本追溯机制，让公开工程主张能够被检查、复算和独立审查。本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
     <div class="hero-stats" aria-label="制度概览">
@@ -163,7 +163,7 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
   <p class="lead" style="font-size:14.5px">本区块把浏览器实际收到的部署页正文与 GitHub 公开源文件 <code>index.html</code> 的正文分别摘要比较，由机器判定发布页是否与源文件一致。它只说明网页发布完整性，不代表工程模型或技术主张通过验证。</p>
   <div class="dash-card pub">
     <dl>
-      <dt>Published Version</dt><dd id="pub-version">V2.4（本页自声明）</dd>
+      <dt>Published Version</dt><dd id="pub-version">V2.5（本页自声明）</dd>
       <dt>Source Repository</dt><dd>SINOSHOP-OPEN/oceanverify · main · <a href="https://github.com/SINOSHOP-OPEN/oceanverify/blob/main/index.html">index.html</a></dd>
       <dt>Source Commit</dt><dd id="pub-commit">读取中…</dd>
       <dt>Source File SHA-256</dt><dd id="pub-source-hash">读取中…</dd>
@@ -394,6 +394,56 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
   <h2 id="participate">11 / 开放参与</h2>
   <p class="lead">下载公开方法层材料复算、提交测试结果、参与技术审查。所有性能结论须同时给出边界条件；超出边界的结果标记为 BLOCKED，不作外推。本站不发放工程安全证书，不对物理安全作担保。</p>
   <div class="note">标准规范与格式文件见 <a href="#standards">02 节</a>；项目登记见 <code>registry/projects.json</code>；验证记录格式见 <code>standards/verification-record-schema.md</code>，正式 Schema 见 <code>schemas/</code>，版本关系见 <code>standards/version-compatibility.md</code>。公开事实以各验证页与官方平台公布内容为准。</div>
+  <h2 id="capabilities">12 / 公开方法能力（Verification Capabilities）</h2>
+  <p class="lead" style="font-size:14.5px">以下六项为公开方法层能力入口，每项只登记公开接口文档、源码路径、最新源码 Commit、测试记录来源、公开适用范围与限制声明。Commit 与 CI 状态由本页脚本实时读取 GitHub 公开 API；读取失败或暂无公开记录时显示「未获取」或 <code>NOT_AVAILABLE</code>，不手工标记完成。</p>
+  <table>
+    <tr><th>能力</th><th>公开接口与源码</th><th>最新源码 Commit</th><th>测试记录来源</th><th>公开适用范围 / 限制声明</th></tr>
+    <tr>
+      <td><b>OVE-13</b><br>Independent Replay<br>独立复算</td>
+      <td><a href="standards/replay-contract.md">replay-contract.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/oceanverify/replay">oceanverify/replay/</a></td>
+      <td><code id="cap-commit-ove13">读取中…</code></td>
+      <td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/tests/test_replay_signatures.py">tests/test_replay_signatures.py</a></td>
+      <td>PUBLIC_METHOD_REPLAY；只证明声明范围内的公开输出可复现，对比结果 MATCH 不产生 PASS，不证明物理有效。</td>
+    </tr>
+    <tr>
+      <td><b>OVE-17</b><br>Signature Verification<br>签名信封验证</td>
+      <td><a href="standards/signature-envelope.md">signature-envelope.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/oceanverify/signatures">oceanverify/signatures/</a></td>
+      <td><code id="cap-commit-ove17">读取中…</code></td>
+      <td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/tests/test_replay_signatures.py">tests/test_replay_signatures.py</a></td>
+      <td>仅证明签名信封字节完整性；HMAC-SHA256 明确标注 SYMMETRIC_MAC，不是公钥数字签名；未注册 provider 的非对称方案判 BLOCKED。</td>
+    </tr>
+    <tr>
+      <td><b>OVE-14</b><br>Uncertainty Analysis<br>不确定性分析</td>
+      <td><a href="standards/analysis-layers.md">analysis-layers.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/oceanverify/uncertainty">oceanverify/uncertainty/</a></td>
+      <td><code id="cap-commit-ove14">读取中…</code></td>
+      <td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/tests/test_analysis_layers.py">tests/test_analysis_layers.py</a></td>
+      <td>PUBLIC_METHOD_ANALYSIS；只是方法层分析记录，未声明相关性判 NOT_EVALUATED，不代表真实工程不确定性已量化。</td>
+    </tr>
+    <tr>
+      <td><b>OVE-15</b><br>Convergence Analysis<br>收敛分析</td>
+      <td><a href="standards/analysis-layers.md">analysis-layers.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/oceanverify/convergence">oceanverify/convergence/</a></td>
+      <td><code id="cap-commit-ove15">读取中…</code></td>
+      <td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/tests/test_analysis_layers.py">tests/test_analysis_layers.py</a></td>
+      <td>PUBLIC_CONVERGENCE_STUDY；满足数值收敛条件不代表模型物理正确，也不代表结构安全。</td>
+    </tr>
+    <tr>
+      <td><b>OVE-16</b><br>Cross-Model Comparison<br>多模型交叉比较</td>
+      <td><a href="standards/analysis-layers.md">analysis-layers.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/oceanverify/cross_validation">oceanverify/cross_validation/</a></td>
+      <td><code id="cap-commit-ove16">读取中…</code></td>
+      <td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/tests/test_analysis_layers.py">tests/test_analysis_layers.py</a></td>
+      <td>PUBLIC_CROSS_MODEL_COMPARISON；AGREE/DISAGREE 仅为比较结果，不表示模型正确或错误；共同数据源与假设未披露不得称独立。</td>
+    </tr>
+    <tr>
+      <td><b>OVE-18</b><br>Public Dashboard<br>公开仪表板白名单</td>
+      <td><a href="standards/analysis-layers.md">analysis-layers.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/oceanverify/dashboard.py">oceanverify/dashboard.py</a></td>
+      <td><code id="cap-commit-ove18">读取中…</code></td>
+      <td><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/tests/test_analysis_layers.py">tests/test_analysis_layers.py</a></td>
+      <td>仅 14 个白名单字段；缺失、私有或路径类值显示 NOT_AVAILABLE，不展示未审核运行日志。</td>
+    </tr>
+  </table>
+  <p class="note tight" id="cap-ci">公开仓库 main 最新提交：<code id="cap-ci-commit">读取中…</code> · CI 状态：<code id="cap-ci-status">读取中…</code>（实际来源为 GitHub 公开 API；无公开记录显示 NOT_AVAILABLE）</p>
+  <p class="note" id="cap-disclaimer">统一免责声明：上述能力验证的是软件执行、数值分析方法、证据完整性及比较流程。其结果不构成工程物理有效性、结构安全性或法规符合性的证明。</p>
+
 </main>
 
 <!-- ===== SINOSHOP GLOBAL FOOTER v1 · 单一数据源 · 全站统一相互链接 ===== -->
@@ -570,6 +620,46 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
       el.innerHTML = '事实卡与 registry/projects.json 核对：' + (bad.length === 0 ? ('一致（' + ok + '/' + cards.length + '）') : ('不一致（' + bad.join('；') + '）')) + (hash ? '；登记表现场计算 SHA-256：<code>' + hash + '</code>' : '；SHA-256 未计算（需安全上下文）');
     }catch(e){ el.textContent = '事实卡与登记表核对：未获取（registry/projects.json 不可达）'; }
   })();
+})();
+</script>
+
+<script>
+(async function(){
+  var REPO = 'SINOSHOP-OPEN/oceanverify-engine';
+  var API = 'https://api.github.com/repos/' + REPO + '/';
+  function set(id, txt){ var el = document.getElementById(id); if(el){ el.textContent = txt; } }
+  function get(p){
+    return fetch(API + p, {headers:{'Accept':'application/vnd.github+json'}}).then(function(r){
+      if(!r.ok){ throw new Error('HTTP ' + r.status); }
+      return r.json();
+    });
+  }
+  var paths = {
+    'cap-commit-ove13': 'oceanverify/replay',
+    'cap-commit-ove17': 'oceanverify/signatures',
+    'cap-commit-ove14': 'oceanverify/uncertainty',
+    'cap-commit-ove15': 'oceanverify/convergence',
+    'cap-commit-ove16': 'oceanverify/cross_validation',
+    'cap-commit-ove18': 'oceanverify/dashboard.py'
+  };
+  Object.keys(paths).forEach(function(id){
+    get('commits?path=' + encodeURIComponent(paths[id]) + '&per_page=1').then(function(list){
+      if(list && list.length && list[0].sha){ set(id, list[0].sha.slice(0, 10)); }
+      else { set(id, 'NOT_AVAILABLE'); }
+    }).catch(function(){ set(id, '未获取（API 不可达）'); });
+  });
+  get('commits/main').then(function(c){
+    var sha = c.sha;
+    set('cap-ci-commit', sha.slice(0, 10));
+    return get('actions/runs?branch=main&per_page=1').then(function(d){
+      var runs = (d && d.workflow_runs) || [];
+      if(!runs.length){ set('cap-ci-status', 'NOT_AVAILABLE'); return; }
+      var latest = null;
+      for(var i = 0; i < runs.length; i++){ if(runs[i].head_sha === sha){ latest = runs[i]; break; } }
+      if(!latest){ set('cap-ci-status', 'NOT_AVAILABLE（该提交暂无公开运行记录）'); return; }
+      set('cap-ci-status', latest.status + ' / ' + (latest.conclusion || 'PENDING'));
+    });
+  }).catch(function(){ set('cap-ci-commit', '未获取'); set('cap-ci-status', '未获取（API 不可达）'); });
 })();
 </script>
 </body>
