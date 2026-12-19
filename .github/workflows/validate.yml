@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: '3.11'
       - name: public-layer gate
-        run: python gate_v2.py
+        run: python gate_v21.py
