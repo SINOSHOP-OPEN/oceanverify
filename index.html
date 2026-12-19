@@ -32,19 +32,18 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
 <body>
 <main class="wrap">
   <div class="kicker">SINOSHOP · ENGINEERING TRUST · OCEANVERIFY</div>
-  <h1>工程可信验证中心 · V2.1</h1>
+  <h1>工程可信验证中心 · V2.2</h1>
   <div class="layer">② 工程可信验证层</div>
-  <p class="lead">每一项工程主张，都有可追溯的验证依据。公开方法、独立复算、工程证据、版本追溯。"
-  "本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
-  <p class="note">状态口径：本页只标注「公开可核验」事实（如是否设有公开复算入口），不发布任何开发进度或流转状态。"
-  "PASS 一律由脚本判定并带范围标签，不接受人工手写。</p>
+  <p class="lead">每一项工程主张，都有可追溯的验证依据。公开方法、独立复算、工程证据、版本追溯。本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
+  <p class="note">状态口径：本页只标注「公开可核验」事实（如是否设有公开复算入口），不发布任何开发进度或流转状态。PASS 一律由脚本判定并带范围标签，不接受人工手写。</p>
 
   <h2>01 / 工程项目总览</h2>
   <div class="grid">
     <a class="card" href="https://open.sinoshop.org/beidou7-opensource/"><div class="code">BEIDOU7</div><b>定深悬浮旋转发电技术</b>
       <span>水面浮式平台系统的判定逻辑复算案例。公开方法层与布尔判定，含四引擎判定矩阵说明。</span>
       <span class="tag">公开复算入口</span></a>
-    <a class="card" href="https://open.sinoshop.org/sinosft-opensource/"><div class="code">SINOSFT</div><b>跨海悬浮隧道工程</b>
+    <p class="note">BEIDOU7 公开判定引擎中的「静水浮力平衡」（J02）为规则占位项（恒真），按未评估处理，不作为物理验证通过的结论；判定矩阵为语义档位的布尔复算，不等于物理场仿真。</p>
+    <a class="card" href="https://github.com/SINOSHOP-OPEN/sinosft"><div class="code">SINOSFT</div><b>跨海悬浮隧道工程</b>
       <span>悬浮隧道结构体系的公开验证案例。以可复算断言描述工程主张，边界条件随结论一并给出。</span>
       <span class="tag">公开复算入口</span></a>
     <a class="card" href="https://github.com/SINOSHOP-OPEN/SinoTide"><div class="code">SINOTIDE</div><b>潮汐能源系统</b>
@@ -89,9 +88,13 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
     <tr><td><code>BLOCKED</code></td><td>缺少必要条件</td></tr>
     <tr><td><code>REVIEW_REQUIRED</code></td><td>等待独立审查</td></tr>
   </table>
-  <p class="note">PASS 必须带验证范围，例如 <code>CODE_TEST_PASS</code>、<code>MASS_CONSERVATION_PASS</code>、"
-  "<code>NUMERICAL_CONVERGENCE_PASS</code>、<code>PHYSICAL_VALIDATION_PASS</code>、<code>ENGINEERING_REVIEW_PASS</code>。"
-  "不出现无范围的绿色 PASS。</p>
+  <p class="note">PASS 必须带验证范围，例如 <code>CODE_TEST_PASS</code>、<code>MASS_CONSERVATION_PASS</code>、<code>NUMERICAL_CONVERGENCE_PASS</code>、<code>PHYSICAL_VALIDATION_PASS</code>、<code>ENGINEERING_REVIEW_PASS</code>。不出现无范围的绿色 PASS。</p>
+
+  <h2>03a / 双层状态模型</h2>
+  <p class="lead">执行状态（NOT_RUN / QUEUED / RUNNING / COMPLETED）与判定结果
+  （PASS / FAIL / BLOCKED / REVIEW_REQUIRED / NOT_APPLICABLE）分属两层；每个验证项目独立持有
+  模型、测试、证据、审查、部署五个状态字段。执行结束不代表通过，审查未完成不得标记为整体 PASS。</p>
+  <p class="note">规则详见 <a href="standards/status-model.md">双层状态模型</a>。</p>
 
   <h2>03b / 公开可核验的验证记录</h2>
   <p class="lead">以下为各工程仓库已公开、可独立复算的验证事实；数字来自实际运行结果，
@@ -107,8 +110,13 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   完整证据字段与哈希见 <a href="standards/verification-record-schema.md">验证记录格式标准</a>。</p>
 
   <h2>04 / 工程证据链</h2>
-  <p class="lead">工程设计主张 → 物理模型与边界条件 → 可复算程序 → 自动化测试与数值收敛 → 物理模型校核 → "
-  "工程审查与验收判据 → 可追溯验证报告。这条证据链是 oceanverify 的核心资产。</p>
+  <p class="lead">工程设计主张 → 物理模型与边界条件 → 可复算程序 → 自动化测试与数值收敛 → 物理模型校核 → 工程审查与验收判据 → 可追溯验证报告。这条证据链是 oceanverify 的核心资产。</p>
+
+  <h2>04a / 等级门槛与双轴规则</h2>
+  <p class="lead">E1–E5 逐级规定最低必需证据与升级条件；P1–P5 规定证据可信度。
+  E/P 采用 5×5 记录矩阵，两轴独立、不合成总分；高等级须有相应等级证据支持，否则标记待审查。</p>
+  <p class="note">数值计算按方程正确求解（Verification）与所用方程描述真实物理（Validation）严格区分。
+  本站不宣称符合任何工程规范。详见 <a href="standards/level-gates.md">等级门槛与双轴矩阵</a>。</p>
 
   <h2>04b / 标准与格式文件</h2>
   <table>
@@ -121,6 +129,15 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
     <tr><td><a href="standards/hash-provenance.md">哈希存证说明</a></td><td>五要素各司其职，不互相替代</td></tr>
     <tr><td><a href="standards/review-roles.md">独立审查角色</a></td><td>作者自测与独立审查分离</td></tr>
     <tr><td><a href="registry/projects.json">项目登记</a></td><td>仅公开可核验字段</td></tr>
+    <tr><td><a href="standards/level-gates.md">等级门槛与双轴矩阵</a></td><td>E1–E5 升级条件、E/P 5×5 与组合规则</td></tr>
+    <tr><td><a href="standards/status-model.md">双层状态模型</a></td><td>执行状态与判定结果分离、五状态字段</td></tr>
+    <tr><td><a href="standards/traceability.md">追溯接口</a></td><td>主张→需求→模型→测试→证据→审查</td></tr>
+    <tr><td><a href="standards/review-standard.md">独立审查标准</a></td><td>R1 程序／R2 数值／R3 工程三类审查</td></tr>
+    <tr><td><a href="standards/version-compatibility.md">版本兼容规则</a></td><td>发布、生效、兼容、迁移</td></tr>
+    <tr><td><a href="standards/automated-acceptance.md">自身验收测试</a></td><td>OV-T01~06 六项 + 回归/变更影响</td></tr>
+    <tr><td><a href="standards/open-architecture.md">开放式架构说明</a></td><td>六层分工、八模块公开接口</td></tr>
+    <tr><td><a href="schemas/run-manifest.schema.json">运行清单 Schema</a></td><td>run_manifest.json 字段与枚举</td></tr>
+    <tr><td><a href="schemas/verification.schema.json">验证记录 Schema</a></td><td>verification.json 字段与哈希格式</td></tr>
   </table>
 
   <h2>04c / 存证与审查原则</h2>
@@ -131,11 +148,9 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
   被否决的工程主张均予保留记录。只展示成功的验证网站不具备工程可信度。</p>
 
   <h2>05 / 开放参与</h2>
-  <p class="lead">下载公开方法层材料复算、提交测试结果、参与技术审查。所有性能结论须同时给出边界条件；"
-  "超出边界的结果标记为 BLOCKED，不作外推。本站不发放工程安全证书，不对物理安全作担保。</p>
+  <p class="lead">下载公开方法层材料复算、提交测试结果、参与技术审查。所有性能结论须同时给出边界条件；超出边界的结果标记为 BLOCKED，不作外推。本站不发放工程安全证书，不对物理安全作担保。</p>
 
-  <div class="note">标准规范与格式文件见上方导航；项目登记见 <code>registry/projects.json</code>；验证记录格式见 <code>standards/verification-record-schema.md</code>。"
-  "公开事实以各验证页与官方平台公布内容为准。</div>
+  <div class="note">标准规范与格式文件见上方导航；项目登记见 <code>registry/projects.json</code>；验证记录格式见 <code>standards/verification-record-schema.md</code>，正式 Schema 见 <code>schemas/</code>，版本关系见 <code>standards/version-compatibility.md</code>。公开事实以各验证页与官方平台公布内容为准。</div>
 </main>
 <!-- ===== SINOSHOP GLOBAL FOOTER v1 · 单一数据源 · 全站统一相互链接 ===== -->
 <footer class="sgf-footer" id="sgf-footer" data-sgf-version="1">
@@ -168,7 +183,7 @@ code{background:rgba(78,168,255,.1);padding:1px 5px;border-radius:4px;font-size:
     <div class="sgf-col">
       <h4>② 工程可信验证层</h4>
       <a href="https://open.sinoshop.org/">开源验证展示中心</a>
-      <a href="https://open.sinoshop.org/sinosft-opensource/">SinoSFT 开源验证</a>
+      <a href="https://github.com/SINOSHOP-OPEN/sinosft">SinoSFT 公开验证仓库</a>
       <a href="https://open.sinoshop.org/beidou7-opensource/">BEIDOU7 开源验证</a>
       <a href="https://sinoshop.org/oceanverify/">OceanVerify 工程验证</a>
     </div>
