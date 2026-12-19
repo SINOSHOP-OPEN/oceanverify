@@ -1,47 +1,50 @@
-# oceanverify
+# oceanverify · 工程可信验证中心
 
-> 工程可信验证 · ② 工程可信验证层 · SINOSHOP 开放生态
+> ② 工程可信验证层 · SINOSHOP 开放生态 · V2.0
 
-## 用途
+## 定位
 
-数值仿真、物理判据、工程断言与可复算报告的统一展示入口。承接 BEIDOU7、SinoSFT、SinoTide、SinoPORT 等开源验证案例。
+SINOSHOP 所有工程项目的统一公开验证入口：公开方法、独立复算、工程证据、版本追溯。
+承接 BEIDOU7、SinoSFT、SinoTide、SinoPORT 的公开验证案例。
 
 - GitHub Pages：`https://sinoshop-open.github.io/oceanverify/`
-- 经 sinoshop-router 路由：`https://sinoshop.org/oceanverify/`
+- 路由入口：`https://sinoshop.org/oceanverify/`
 
-## 本地目录结构
+## 公开边界（强制）
+
+- 只公开方法层与可复算判定逻辑；实现层参数、配比、控制律、标定值不对外披露。
+- 项目状态只标注「公开可核验」事实，不发布开发进度或流转状态。
+- PASS 由脚本判定并带范围标签，不手写、不伪造。
+- 性能结论须带边界条件；超出边界标记 BLOCKED，不作外推。
+- 不发放工程安全证书，不对物理安全作担保。
+
+## 目录结构
 
 ```
 oceanverify/
-├── .nojekyll      # 空文件：防止 Jekyll 忽略下划线目录（框架场景必需）
-├── index.html     # 入口页（当前为纯静态单页，相对路径零依赖）
-└── README.md
+├── .nojekyll
+├── index.html                 # 工程可信验证中心入口页
+├── README.md
+├── standards/
+│   ├── verification-standard.md   # 工程验证标准（六项强制内容）
+│   ├── status-definitions.md      # 状态定义与 PASS 范围
+│   ├── evidence-standard.md       # 证据链与版本追溯
+│   └── units-and-boundaries.md    # 单位与边界条件规范
+└── registry/
+    └── projects.json              # 工程项目登记（仅公开字段）
 ```
 
 ## 部署要点（三条坑，务必遵守）
 
-1. **base path**：本页为纯静态单页、资源用相对路径，无需额外配置。
-   若后续改用 Vite / Astro / Next.js 等框架，必须设子路径 base：
-   - Vite：`base: '/oceanverify/'`
-   - Astro：`base: '/oceanverify'`，`site: 'https://sinoshop-open.github.io'`
-   - Next.js 静态输出：`basePath: '/oceanverify'`，`assetPrefix: '/oceanverify/'`
-2. **`.nojekyll`**：必须保留，否则框架生成的 `_astro` / `_next` 目录会被 Jekyll 忽略。
-3. **不要在此 repo 设置 Custom domain**：一旦在 GitHub Pages 设置里填自定义域，
-   `sinoshop-open.github.io/oceanverify/` 会 301 跳转，导致 sinoshop-router 转发断链。
-   自定义域统一在 Cloudflare 侧管理。
+1. **base path**：纯静态单页、相对路径，无需额外配置。若改用框架须设子路径 base。
+2. **`.nojekyll`**：必须保留。
+3. **不在此 repo 设置 Custom domain**：否则 `sinoshop-open.github.io/oceanverify/` 会 301 跳转导致路由断链；自定义域统一在 Cloudflare 侧管理。
 
 ## 统一页脚
 
 本页底部使用全站统一页脚，数据源：`webpage_manifesto_work/_nav/global_footer.html`。
-修改页脚请改该数据源，再重新生成本页，避免各站页脚不一致。
+修改页脚请改该数据源，再重新生成本页。
 
-## 全站归类（四层）
+## 历史
 
-| 层级 | 内容 | 入口 |
-|---|---|---|
-| ① 物理工程载体层 | SinoPORT / SinoSFT / SinoTide | sinoshop.org/port, /sft, /tide |
-| ② 工程可信验证层 | BEIDOU7 / SinoSFT 开源验证 | open.sinoshop.org, sinoshop.org/oceanverify |
-| ③ 智能运营网络层 | SINOSHOP Platform | sinoshop.org |
-| ④ 人居生命层 | OceanLiving / 健康 / 护理 / 古籍 | sinoshop.org/oceanliving, ou.sinoshop.org |
-
-> 本仓库由生成脚本产出，历史版本保留不删。
+V2.0 为增量升级，历史版本保留不删。
