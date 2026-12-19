@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sinoshop.org/oceanverify/schemas/verification.schema.json",
+  "title": "OceanVerify 验证记录",
+  "description": "verification.json 正式格式。字段只含标识、哈希与范围类别，不含实现参数值。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "verification_id",
+    "model_version",
+    "verification_scope",
+    "status",
+    "evidence",
+    "review"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string",
+      "enum": [
+        "BEIDOU7",
+        "SINOSFT",
+        "SINOTIDE",
+        "SINOPORT"
+      ]
+    },
+    "verification_id": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "verification_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "NOT_RUN",
+        "QUEUED",
+        "RUNNING",
+        "COMPLETED",
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "REVIEW_REQUIRED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "execution_status": {
+      "type": "string",
+      "enum": [
+        "NOT_RUN",
+        "QUEUED",
+        "RUNNING",
+        "COMPLETED"
+      ]
+    },
+    "five_states": {
+      "type": "object",
+      "properties": {
+        "model_status": {
+          "type": "string"
+        },
+        "test_status": {
+          "type": "string"
+        },
+        "evidence_status": {
+          "type": "string"
+        },
+        "review_status": {
+          "type": "string"
+        },
+        "deployment_status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "source_commit": {
+          "type": "string"
+        },
+        "parameter_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "test_log": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "independent_review": {
+          "type": "boolean"
+        },
+        "review_type": {
+          "type": "string",
+          "enum": [
+            "R1",
+            "R2",
+            "R3"
+          ]
+        },
+        "review_status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
