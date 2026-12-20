@@ -140,5 +140,13 @@ V2.0 为增量升级，历史版本保留不删。
 - 摘要锚：契约与语料的期望摘要固定在门禁源码内，任何契约或语料改动都会以门禁源码
   diff 的形式出现；`tools/verify_contract_mirror.py` 另行要求两仓副本逐字节一致。
 - 规范化口径：UTF-8、拒绝 BOM 与重复键、键排序、紧凑分隔符、sha256 小写十六进制。
+- 版本治理：`standards/public-risk-rule-contract.lock.json` 记录规范源仓库、提交与路径；
+  `tools/verify_contract_version.py` 独立校验版本单调性、锁摘要、规范源字节一致性与基线比较
+  （内容变化必须升版、语义变化必须升主版本、格式或结构变化必须升 schema_version、
+  只升版本不改内容判为需人工复核）。规范源为引擎仓，制度层只消费已发布版本。
+- 负向测试：`tools/contract_negative_tests.py` 对十五种篡改逐一要求被拒绝。
+- 差分报告：`reports/contract_conformance.json` 记录契约版本、契约摘要、语料摘要、
+  每个用例命中的类别与结果摘要，不含语料原文；两仓报告必须逐字节一致。
 - 复算命令：`python gate_v22.py`、`python tools/contract_conformance.py`、
+  `python tools/verify_contract_version.py`、`python tools/contract_negative_tests.py`、
   `python tools/verify_contract_mirror.py --self SINOSHOP-OPEN/oceanverify`。
