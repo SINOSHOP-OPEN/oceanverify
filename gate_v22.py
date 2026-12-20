@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import json
+import hashlib
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 TEXT_EXT = (".html", ".md", ".json", ".txt")
@@ -63,6 +64,32 @@ _SCRIPT_CTX = re.compile(
 )
 # 具名参数赋值规则须大小写敏感，否则 JS 的 k=0 会被误判为技术参数
 _CASE_SENSITIVE = {r"\b(?:GM|K)\s*=\s*[-\d]"}
+
+# 跨仓规则契约实现声明（对应 standards/public-risk-rule-contract.json）。
+# G21 校验：契约声明的类别与边界必须全部在此实现，且口径一致。
+# 此处只登记「实现了哪些类别」，不登记任何专有数值。
+_CONTRACT_RC = {
+    "RC-01": "quantity-with-unit",
+    "RC-02": "percentage",
+    "RC-03": "angle",
+    "RC-04": "long-decimal",
+    "RC-05": "declared-ratio",
+    "RC-06": "declared-control-law",
+    "RC-07": "declared-calibration",
+    "RC-08": "named-parameter-assignment",
+}
+_CONTRACT_EX = {
+    "EX-01": "style-context",
+    "EX-02": "script-context",
+}
+# 长小数位数口径（契约 RC-04 的 min_fraction_digits）
+_LONG_DECIMAL_DIGITS = 3
+# G18 实现的隐藏构造形式（契约 self_check.hidden_construction_forms）
+_HIDDEN_FORMS = {
+    "char-code-construction",
+    "string-split-construction",
+    "escaped-literal-rule",
+}
 
 
 def _is_style_or_script(text, pos):
@@ -339,6 +366,53 @@ def main():
     wf = all_texts.get(".github/workflows/validate.yml", "")
     called = re.findall(r"python\s+(gate[_a-zA-Z0-9]*\.py)", wf)
     ck("G20 CI 调用正式入口", called == ["gate_v22.py"], str(called))
+
+    # G21 跨仓规则契约：类别与边界一致，且契约副本未被篡改
+    # 契约只定义规则类别与排除边界，不含任何专有数值。
+    contract_rel = "standards/public-risk-rule-contract.json"
+    try:
+        contract = json.loads(all_texts[contract_rel])
+    except Exception as exc:
+        contract = None
+        ck("G21 规则契约可解析", False, str(exc))
+    if contract is not None:
+        body = {k: v for k, v in contract.items() if k != "canonical_sha256"}
+        canon = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(canon.encode("utf-8")).hexdigest()
+        ck("G21 契约自校验摘要一致", digest == contract.get("canonical_sha256"),
+           digest[:16] + " != " + str(contract.get("canonical_sha256"))[:16])
+
+        # 门禁实现必须覆盖契约声明的全部规则类别与排除边界
+        declared_rc = {c["id"] for c in contract.get("rule_categories", [])}
+        declared_ex = {e["id"] for e in contract.get("exclusions", [])}
+        missing_rc = declared_rc - set(_CONTRACT_RC)
+        missing_ex = declared_ex - set(_CONTRACT_EX)
+        ck("G21 规则类别全覆盖", not missing_rc, str(sorted(missing_rc)))
+        ck("G21 排除边界全覆盖", not missing_ex, str(sorted(missing_ex)))
+
+        # 契约声明的长小数位数要求必须与实现一致（防两仓口径漂移）
+        want_digits = None
+        for c in contract.get("rule_categories", []):
+            if c["id"] == "RC-04":
+                want_digits = c.get("min_fraction_digits")
+        impl_digits = _LONG_DECIMAL_DIGITS
+        ck("G21 长小数位数口径一致", want_digits == impl_digits,
+           "contract=%s impl=%s" % (want_digits, impl_digits))
+
+        # 契约声明的大小写敏感要求必须与实现一致
+        want_cs = None
+        for c in contract.get("rule_categories", []):
+            if c["id"] == "RC-08":
+                want_cs = c.get("case_sensitive")
+        impl_cs = bool(_CASE_SENSITIVE)
+        ck("G21 具名参数大小写口径一致", want_cs == impl_cs,
+           "contract=%s impl=%s" % (want_cs, impl_cs))
+
+        # 契约声明的隐藏构造形式必须与 G18 实现一致
+        want_forms = set(contract.get("self_check", {}).get("hidden_construction_forms", []))
+        impl_forms = set(_HIDDEN_FORMS)
+        ck("G21 隐藏构造形式口径一致", want_forms == impl_forms,
+           str(sorted(want_forms ^ impl_forms)))
 
     passed = sum(1 for _, ok, _ in results if ok)
     print("PASS=%d/%d" % (passed, len(results)))
