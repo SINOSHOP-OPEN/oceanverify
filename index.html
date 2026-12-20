@@ -87,6 +87,7 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
     <a class="cur" href="./">OceanVerify · 验证制度</a>
     <a href="https://open.sinoshop.org/beidou7-opensource/">BEIDOU7 · 公开方法案例</a>
     <a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine">Engine · 执行引擎仓库</a>
+    <a href="#bilingual">Bilingual · 双语发布</a>
     <span class="gap"></span>
     <a href="https://open.sinoshop.org/">开源展示中心</a>
   </nav>
@@ -94,7 +95,7 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
 <main class="wrap">
   <header class="hero">
     <div class="kicker">SINOSHOP · ENGINEERING TRUST · OCEANVERIFY</div>
-    <h1>OceanVerify 工程可信验证中心 · V2.6</h1>
+    <h1>OceanVerify 工程可信验证中心 · V2.8</h1>
     <div class="layer">② 工程可信验证层</div>
     <p class="lead">以统一的验证标准、证据格式、状态模型和版本追溯机制，让公开工程主张能够被检查、复算和独立审查。本页是 SINOSHOP 工程项目的统一验证入口，只呈现方法层与公开可核验事实；实现层参数不对外披露。</p>
     <div class="hero-stats" aria-label="制度概览">
@@ -463,6 +464,18 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
   <p class="note tight">审计检查状态为 AUDIT_PASS / AUDIT_FAIL / NOT_AVAILABLE，全部由脚本实跑计算；缺失文件显示 NOT_AVAILABLE，不手工标记完成。审计报告 review_status 始终为 NOT_REVIEWED。</p>
   <p class="note" id="audit-boundary">边界声明：审计检查由仓库脚本执行，可由第三方重复执行，但不是第三方审计意见，也不是认证；审计状态只说明软件检查与证据记录属性。CI success 仅表示软件构建与测试步骤完成，不等于工程技术验证通过；AUDIT_PASS 不是工程 PASS，不构成工程物理有效性、结构安全性或法规符合性的证明。</p>
 
+  <h2 id="bilingual">14 / 双语发布完整性与跨仓契约（Bilingual Publication Integrity）</h2>
+  <p class="lead" style="font-size:14.5px">两个公开仓库的英文与简体中文 README 由同一内容源生成，不再分别人工维护：受保护公开事实只从白名单注入，翻译不得自行创造或改变事实。制度层与实现层以同一套契约、同一份共享语料与同一组门禁互相校验；发布物摘要锚点独立于被验证归档，不由被验证方自证。</p>
+  <table>
+    <tr><th>能力</th><th>公开口径</th><th>公开来源</th></tr>
+    <tr><td><b>OVC-06A–C</b> 单一双语内容源与生成</td><td>content.yaml + terminology.json + protected-facts.json 生成 GitHub 英文 / Gitee 中文 README；生成文件不手工编辑</td><td rowspan="4"><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/docs/i18n">docs/i18n/</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/tools">tools/</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/generated">generated/</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify/blob/main/docs/publication-verification.md">publication-verification.md</a></td></tr>
+    <tr><td><b>OVC-06B</b> 五层语言门禁</td><td>L1 语言声明、L2 自然语言识别（排除代码块/链接/技术标识）、L3 结构一致、L4 受保护技术事实一致、L5 远端实读核对</td></tr>
+    <tr><td><b>OVC-06E–F</b> 远端核对与事实一致性</td><td>远端不可达显示 INDETERMINATE，不以本地生成成功替代；受保护事实两语逐字一致由脚本计算</td></tr>
+    <tr><td><b>OVC-07</b> 外部发布摘要锚点</td><td>完整 Commit、源码归档 SHA-256、发布清单 SHA-256、Conformance Payload SHA-256、复算报告 SHA-256 绑定于归档之外的锚点</td></tr>
+  </table>
+  <p class="note tight">本页不手工标记任何平台状态为完成。双语门禁与发布锚点的实时结果由 GitHub 公开 API 读取并展示于下：引擎提交 <code id="bi-eng-commit">读取中…</code>，引擎版本 <code id="bi-eng-version">读取中…</code>，双语门禁 CI <code id="bi-ci-status">读取中…</code>。API 不可达或无公开运行记录时显示「未获取 / NOT_AVAILABLE」，不推断为通过。</p>
+  <p class="note" id="bilingual-boundary">边界声明：双语一致性、发布摘要锚点与远端核对只描述软件与证据层属性，不等于工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。Gitee 目标发布分支须经真实远端读取确认；在此之前该远端项保持 BLOCKED，不以本地生成成功替代。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED。</p>
+
 </main>
 
 <!-- ===== SINOSHOP GLOBAL FOOTER v1 · 单一数据源 · 全站统一相互链接 ===== -->
@@ -690,6 +703,24 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
       set('cap-ci-status', latest.status + ' / ' + (latest.conclusion || 'PENDING'));
     });
   }).catch(function(){ set('cap-ci-commit', '未获取'); set('cap-ci-status', '未获取（API 不可达）'); });
+})();
+(function(){
+  function s(id, txt){ var el = document.getElementById(id); if(el){ el.textContent = txt; } }
+  function g(p){ return fetch(API + p, {headers:{'Accept':'application/vnd.github+json'}}).then(function(r){ if(!r.ok){ throw new Error('HTTP ' + r.status); } return r.json(); }); }
+  function b(s0){ try{ var bin = atob(String(s0).replace(/\n/g,'')); var bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); }); return new TextDecoder('utf-8').decode(bytes); }catch(e){ return ''; } }
+  g('commits/main').then(function(c){
+    var sha = c.sha;
+    s('bi-eng-commit', sha.slice(0,10));
+    return g('contents/VERSION').then(function(v){
+      s('bi-eng-version', b(v.content).trim() || '未获取');
+      return g('actions/runs?head_sha=' + encodeURIComponent(sha) + '&per_page=5');
+    }).then(function(d){
+      var runs = (d && d.workflow_runs) || [];
+      if(!runs.length){ s('bi-ci-status', 'NOT_AVAILABLE'); return; }
+      var r = runs[0];
+      s('bi-ci-status', r.status + ' / ' + (r.conclusion || 'PENDING'));
+    });
+  }).catch(function(){ s('bi-eng-commit', '未获取'); s('bi-eng-version', '未获取'); s('bi-ci-status', '未获取（API 不可达）'); });
 })();
 </script>
 </body>
