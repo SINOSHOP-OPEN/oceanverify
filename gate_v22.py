@@ -30,13 +30,47 @@ WORKFLOW = [
 INTERNAL_STATUS = [
     "IN_PROGRESS", "PLANNED", "IN_REVIEW", "DRAFT", "待办", "开发中", "待审核",
 ]
+# G4 只检测「风险形式」，不登记任何项目专有数值。
+# 项目专有指纹属于私有规则库，永不进入公开源码（也不以编码、拆分字符串等隐藏形式留存）。
+# 百分比/角度规则带上下文排除：CSS 样式值与 JS 循环变量不是技术参数。
 L3_PARAM = [
-    r"\bGM\s*=\s*[-\d]", r"\bK\s*=\s*4\.20", r"48\.8\s*%",
-    r"7\.52\s*MPa", r"6\.1132", r"5\.784", r"\b1025\s*kg/m",
-    r"12\.42\s*h", r"0\.9253", r"13500\s*m",
-    r"\b[0-9]+(?:\.[0-9]+)?\s*(?:MPa|kPa|kN|MW|m/s)\b",
-    r"\b\d{2,}\s*[°度]\b", r"配比\s*[:：]", r"控制律\s*[:：]",
+    r"\b[0-9]+(?:\.[0-9]+)?\s*(?:MPa|kPa|kN|MW|m/s|kg/m|kg/m3|N|J|W|h)\b",
+    r"\b\d{1,3}(?:\.\d+)?\s*%",
+    r"\b\d{1,3}(?:\.\d+)?\s*[°度]\b",
+    r"\b[0-9]+\.[0-9]{3,}\b",               # long float (calibration-like, 3+ decimals)
+    r"配比\s*[:：=]", r"控制律\s*[:：=]", r"标定值\s*[:：=]",
+    r"\b(?:GM|K)\s*=\s*[-\d]",              # named-parameter assignment form (case-sensitive)
 ]
+
+# 样式与脚本上下文排除：命中落在 CSS 声明、渐变、循环变量内时不算技术参数
+_STYLE_CTX = re.compile(
+    r"(?:width|height|margin|padding|left|top|right|bottom|opacity|border-radius|"
+    r"linear-gradient|radial-gradient|rgba?\s*\(|font-size|line-height|max-width|"
+    r"min-width|flex|grid|transform|translate|calc)\s*[:(][^;{}]{0,80}$",
+    re.I,
+)
+_SCRIPT_CTX = re.compile(
+    r"(?:for\s*\(\s*(?:var|let|const)?\s*\w+\s*=|"
+    r"\b(?:var|let|const)\s+\w+\s*=\s*[\d\"'\[]|"
+    r"\w+\s*=\s*\w+\.\w+\s*[\+\-\*/]?)",
+    re.I,
+)
+# 具名参数赋值规则须大小写敏感，否则 JS 的 k=0 会被误判为技术参数
+_CASE_SENSITIVE = {r"\b(?:GM|K)\s*=\s*[-\d]"}
+
+
+def _is_style_or_script(text, pos):
+    """判断命中位置是否落在样式或脚本上下文中。"""
+    start = max(0, pos - 120)
+    window = text[start:pos]
+    if _STYLE_CTX.search(window):
+        return True
+    if _SCRIPT_CTX.search(window):
+        return True
+    lower = text[:pos].lower()
+    if lower.rfind("<style") > lower.rfind("</style>") or lower.rfind("<script") > lower.rfind("</script>"):
+        return True
+    return False
 IDENTIFIERS = [
     (r"SZ\d{6,}\.\d+", "数据登记号"),
     (r"\b20\d{10,}\b", "平台证书编号"),
@@ -93,10 +127,12 @@ def main():
     h = []
     for rel, s in texts.items():
         for pat in L3_PARAM:
-            m = re.search(pat, s, re.I)
-            if m:
+            flags = 0 if pat in _CASE_SENSITIVE else re.I
+            for m in re.finditer(pat, s, flags):
+                if _is_style_or_script(s, m.start()):
+                    continue
                 h.append(rel + ":" + m.group())
-    ck("G4 L3参数零命中", not h, ";".join(h[:5]))
+    ck("G4 通用风险形式零命中", not h, ";".join(h[:5]))
 
     h = []
     for rel, s in texts.items():
@@ -204,14 +240,21 @@ def main():
     ck("G16 正文无 sinosft-opensource 入口", "sinosft-opensource" not in idx)
 
     # G17 附件中的实现层参数/内部安排零命中（保密硬红线）
-    forbidden = ["FE-01", "FE-02", "FE-03", "FE-04", "FE-05", "FE-06",
-                 "Z(t)", "M(t)", "E(t)", "F(t)", "浮力平衡残差",
-                 "下一项验证", "压载水质量", "设计水深"]
+    # 只登记通用风险形式，不登记项目专有的物理量名称、状态变量符号或内部条目编号。
+    # 项目专有特征串属私有规则库，永不进入公开源码（也不以编码、拆分字符串等隐藏形式留存）。
+    forbidden_patterns = [
+        r"\bFE-\d{2}\b",                      # 内部条目编号形式
+        r"\b[A-Z]\s*\(\s*t\s*\)",             # 状态变量符号形式
+        r"(?:残差|质量|水深|容积|配重|压载)\s*[:：=]\s*[\d.]",  # 物理量赋值形式
+        r"下一项验证",
+    ]
     fh = []
     for rel, s in texts.items():
-        for w in forbidden:
-            if w in s:
-                fh.append(rel + ":" + w)
+        for pat in forbidden_patterns:
+            for m in re.finditer(pat, s):
+                if _is_style_or_script(s, m.start()):
+                    continue
+                fh.append(rel + ":" + m.group())
     ck("G17 实现层参数/内部安排零命中", not fh, ";".join(fh[:5]))
     ck("G17 首页标 V2.x", bool(re.search(r"工程可信验证中心 · V2\.\d+", idx)))
 
