@@ -21,9 +21,13 @@ jobs:
         run: python tools/contract_conformance.py --check-report
       - name: Contract version governance
         run: python tools/verify_contract_version.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Contract negative tests
         run: python tools/contract_negative_tests.py
       - name: Cross-repository contract mirror
         run: python tools/verify_contract_mirror.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Validate JSON Schemas are well-formed
         run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"
