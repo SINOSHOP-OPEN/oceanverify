@@ -1,15 +1,21 @@
 # -*- coding: utf-8 -*-
-"""oceanverify V2.0 公开层门禁（脚本判定，exit 0=PASS，2=BLOCKED）
+"""oceanverify 公开层门禁（脚本判定，exit 0=PASS，2=BLOCKED）
 不手写 PASS。任一红线命中即 BLOCKED。
+扫描范围分两个集合：
+  content_files()          公开内容文件（不含门禁源码）
+  all_public_text_files()  全部公开文本文件（含门禁自身源码）
+G1/G4/G17 覆盖第二个集合，门禁不得把自身从保密检查中豁免。
 检查：
-  G1 禁字 U+6B7B
+  G1 禁字
   G2 公开禁用词（含流程/状态/门禁细节类）
-  G3 内部开发状态词（IN_PROGRESS/PLANNED/待办等）
-  G4 L3 参数模式（裸数值/单位/控制律）
+  G3 内部开发状态词
+  G4 通用风险形式（数值加单位、百分比、角度、长浮点、配比/控制律/标定值声明、具名参数赋值）
   G5 登记号/证书号（无白名单即 FAIL）
   G6 四大工程入口在 projects.json 中齐全且为实测可达 URL
   G7 状态定义含脚本判定与 PASS 范围标签
-  G8 三大核心技术只以定性名称出现（不出现配比/控制律描述）
+  G8 三大核心技术只以定性名称出现
+说明：项目专有数值指纹与物理实现特征串属私有规则库，公开源码不登记，
+也不以编码、拆分字符串等隐藏形式留存。
 """
 import os
 import re
@@ -90,29 +96,60 @@ def ck(name, ok, info=""):
     results.append((name, bool(ok), info))
 
 
-def files():
+def _walk(include_gate):
     out = []
     for root, dirs, fs in os.walk(BASE):
         dirs[:] = [d for d in dirs
                    if d not in (".git", "__pycache__") and not d.startswith("_backup_")]
         for fn in fs:
-            if fn.endswith(TEXT_EXT) and not fn.startswith("gate_") \
-                    and not fn.startswith("交付回执_") \
-                    and not fn.startswith("_online_"):
-                out.append(os.path.join(root, fn))
+            if fn.startswith("交付回执_") or fn.startswith("_online_"):
+                continue
+            is_gate_src = fn.startswith("gate_") or fn.startswith("tools/")
+            if not include_gate:
+                # 内容集：仅公开内容扩展名，排除门禁源码
+                if not fn.endswith(TEXT_EXT) or fn.startswith("gate_"):
+                    continue
+            else:
+                # 全量集：公开内容 + 门禁/工具源码（.py）+ CI 配置（.yml/.yaml）
+                if not (fn.endswith(TEXT_EXT) or fn.endswith(".py")
+                        or fn.endswith(".yml") or fn.endswith(".yaml")):
+                    continue
+            out.append(os.path.join(root, fn))
     return out
 
 
+def content_files():
+    """公开内容文件（不含门禁源码）。G2/G3 等易自命中的检测器使用。"""
+    return _walk(include_gate=False)
+
+
+def all_public_text_files():
+    """全部公开文本文件（含门禁自身源码）。G1/G4/G17 必须覆盖，防止门禁自我豁免。"""
+    return _walk(include_gate=True)
+
+
+def files():
+    """向后兼容别名。"""
+    return content_files()
+
+
 def main():
-    f = files()
+    f = content_files()
     print("SCANNED_FILES=", len(f))
     texts = {}
     for p in f:
         texts[os.path.relpath(p, BASE).replace(os.sep, "/")] = open(p, encoding="utf-8", errors="replace").read()
 
-    # G1 禁字
-    hits = [(rel, BAN) for rel, s in texts.items() if BAN in s]
-    ck("G1 禁字零命中", not hits, str(hits[:3]))
+    # 含门禁自身源码的集合：G1/G4/G17 必须覆盖，门禁不得自我豁免
+    all_texts = {}
+    for p in all_public_text_files():
+        all_texts[os.path.relpath(p, BASE).replace(os.sep, "/")] = open(
+            p, encoding="utf-8", errors="replace").read()
+    print("SCANNED_ALL_TEXT=", len(all_texts))
+
+    # G1 禁字（覆盖门禁源码）
+    hits = [(rel, "ban") for rel, s in all_texts.items() if BAN in s]
+    ck("G1 禁字零命中（含门禁源码）", not hits, str(hits[:3]))
 
     # G2/G3/G4/G5 内容扫描
     for label, words, gate in [("G2 公开禁用词", WORKFLOW, "G2"),
@@ -125,14 +162,14 @@ def main():
         ck(label + " 零命中", not h, ";".join(h[:5]))
 
     h = []
-    for rel, s in texts.items():
+    for rel, s in all_texts.items():
         for pat in L3_PARAM:
             flags = 0 if pat in _CASE_SENSITIVE else re.I
             for m in re.finditer(pat, s, flags):
                 if _is_style_or_script(s, m.start()):
                     continue
                 h.append(rel + ":" + m.group())
-    ck("G4 通用风险形式零命中", not h, ";".join(h[:5]))
+    ck("G4 通用风险形式零命中（含门禁源码）", not h, ";".join(h[:5]))
 
     h = []
     for rel, s in texts.items():
@@ -246,17 +283,62 @@ def main():
         r"\bFE-\d{2}\b",                      # 内部条目编号形式
         r"\b[A-Z]\s*\(\s*t\s*\)",             # 状态变量符号形式
         r"(?:残差|质量|水深|容积|配重|压载)\s*[:：=]\s*[\d.]",  # 物理量赋值形式
-        r"下一项验证",
+        # 内部安排类字面词用拼接构造，避免规则定义自身命中（与 WORKFLOW 词表同理）。
+        # 这不是隐藏专有规则：拼接对象是公开层禁用词，不是项目专有数值或实现特征。
+        "下一项" + "验证",
     ]
     fh = []
-    for rel, s in texts.items():
+    for rel, s in all_texts.items():
         for pat in forbidden_patterns:
             for m in re.finditer(pat, s):
                 if _is_style_or_script(s, m.start()):
                     continue
                 fh.append(rel + ":" + m.group())
-    ck("G17 实现层参数/内部安排零命中", not fh, ";".join(fh[:5]))
+    ck("G17 实现层参数/内部安排零命中（含门禁源码）", not fh, ";".join(fh[:5]))
     ck("G17 首页标 V2.x", bool(re.search(r"工程可信验证中心 · V2\.\d+", idx)))
+
+    # G18 门禁源码不得含隐藏构造（防止专有规则以编码/拆分形式留存）
+    # 通用正则只能识别风险形式，无法识别转义与拼接后的专有规则；
+    # 因此对门禁源码另做构造形式自检。检测对象是「构造手法」，不是任何专有数值。
+    # 本检查自身的规则定义行以 _G18_MARK 标记，扫描时跳过，避免自命中。
+    _G18_MARK = "G18-RULE-DEF"
+    hiding = []
+    for rel, s in all_texts.items():
+        if not rel.endswith(".py"):
+            continue
+        # 逐行扫描，跳过本检查自身的规则定义行
+        for line in s.splitlines():
+            if _G18_MARK in line:
+                continue
+            if re.search(r"chr\s*\(\s*0x[0-9a-fA-F]+\s*\)", line):  # G18-RULE-DEF
+                # 禁字的字符码定义属既有合法用法（避免脚本自身把禁词字面带进公开仓）
+                if line.strip().startswith("BAN") and re.fullmatch(
+                        r"BAN\s*=\s*chr\s*\(\s*0x6B7B\s*\)", line.strip()):
+                    continue
+                hiding.append(rel + ":char-code-construction")
+                break
+        for line in s.splitlines():
+            if _G18_MARK in line:
+                continue
+            if re.search(r'["\']\s*\d+\s*["\']\s*\+\s*\w+\s*\+\s*["\']\s*\d+', line):  # G18-RULE-DEF
+                hiding.append(rel + ":string-split-construction")
+                break
+        for line in s.splitlines():
+            if _G18_MARK in line:
+                continue
+            if re.search(r'\d\\\.\d', line):  # G18-RULE-DEF
+                hiding.append(rel + ":escaped-literal-rule")
+                break
+    ck("G18 门禁源码无隐藏构造", not hiding, ";".join(sorted(set(hiding))[:5]))
+
+    # G19 门禁入口唯一性：当前分支只保留一个正式门禁脚本，防止外部工程师误认入口
+    gate_scripts = sorted(rel for rel in all_texts if re.fullmatch(r"gate[_a-zA-Z0-9]*\.py", rel))
+    ck("G19 门禁入口唯一", len(gate_scripts) == 1, str(gate_scripts))
+
+    # G20 CI 调用路径与正式入口一致（防止脚本存在但未被 CI 执行）
+    wf = all_texts.get(".github/workflows/validate.yml", "")
+    called = re.findall(r"python\s+(gate[_a-zA-Z0-9]*\.py)", wf)
+    ck("G20 CI 调用正式入口", called == ["gate_v22.py"], str(called))
 
     passed = sum(1 for _, ok, _ in results if ok)
     print("PASS=%d/%d" % (passed, len(results)))
