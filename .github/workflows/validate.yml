@@ -25,9 +25,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Contract negative tests
         run: python tools/contract_negative_tests.py
+      - name: Fixture baseline integrity
+        run: python tools/verify_fixture_baseline.py
+      - name: Verification tool integrity
+        run: python tools/verify_tool_integrity.py
+      - name: Three-layer conformance comparison
+        run: python tools/verify_conformance.py
       - name: Cross-repository contract mirror
         run: python tools/verify_contract_mirror.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Required check coverage
+        run: python tools/verify_ci_required.py
       - name: Validate JSON Schemas are well-formed
         run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"

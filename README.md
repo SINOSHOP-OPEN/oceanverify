@@ -150,3 +150,14 @@ V2.0 为增量升级，历史版本保留不删。
 - 复算命令：`python gate_v22.py`、`python tools/contract_conformance.py`、
   `python tools/verify_contract_version.py`、`python tools/contract_negative_tests.py`、
   `python tools/verify_contract_mirror.py --self SINOSHOP-OPEN/oceanverify`。
+
+## 外部工程师公开验证入口
+
+- 方法与证据边界：[docs/public-verification.md](docs/public-verification.md)。
+- 一键复算：`python tools/verify_public.py`；带发布物复算时加 `--with-release`。
+- 差分证据分为两层：`reports/release/conformance-payload.json` 两仓必须完全一致，
+  `reports/release/execution-attestation.json` 记录各仓执行身份，不应逐字节一致。
+- 可信基线：`standards/contract-baseline.lock.json`；校验工具清单：
+  `standards/verification-tool-manifest.json`；测试集锁与历史：
+  `tests/contract-fixtures/fixture_baseline.lock.json` 与 `history/`。
+- 不可达或被篡改的证据一律判为 `INDETERMINATE` / `BLOCKED`，不降级为通过。
