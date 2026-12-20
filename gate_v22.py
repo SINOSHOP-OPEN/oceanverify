@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """oceanverify 公开层门禁（脚本判定，exit 0=PASS，2=BLOCKED）
 不手写 PASS。任一红线命中即 BLOCKED。
-扫描范围分两个集合：
-  content_files()          公开内容文件（不含门禁源码）
-  all_public_text_files()  全部公开文本文件（含门禁自身源码）
-G1/G4/G17 覆盖第二个集合，门禁不得把自身从保密检查中豁免。
+扫描范围分三个集合：
+  content_files()          公开内容文件（不含门禁源码、不含共享语料）
+  all_public_text_files()  全部公开文本文件（含门禁源码与共享语料）
+  scan_texts               全量集去掉共享语料，G4/G17 使用
+G1/G4/G17 覆盖门禁自身源码，门禁不得把自身从保密检查中豁免；
+共享语料是有意包含正样本的固定语料，只受 G1 禁字检查，并由摘要锚锁定。
 检查：
   G1 禁字
   G2 公开禁用词（含流程/状态/门禁细节类）
@@ -14,6 +16,7 @@ G1/G4/G17 覆盖第二个集合，门禁不得把自身从保密检查中豁免�
   G6 四大工程入口在 projects.json 中齐全且为实测可达 URL
   G7 状态定义含脚本判定与 PASS 范围标签
   G8 三大核心技术只以定性名称出现
+  G21 跨仓规则契约（类别覆盖、边界覆盖、口径一致、摘要锚、语料锚）
 说明：项目专有数值指纹与物理实现特征串属私有规则库，公开源码不登记，
 也不以编码、拆分字符串等隐藏形式留存。
 """
@@ -27,6 +30,11 @@ BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 TEXT_EXT = (".html", ".md", ".json", ".txt")
 BAN = chr(0x6B7B)
 
+# 共享语料目录（跨仓一致）。语料内含正样本，故不参与内容扫描，只受禁字检查与摘要锚约束。
+FIXTURE_DIR = "tests/contract-fixtures"
+CORPUS_FILES = ("positive.json", "negative.json", "exclusions.json",
+                "boundary.json", "expected-results.json")
+
 # 词表用拼接构造，避免门禁脚本自身把禁词字面带进公开仓库
 WORKFLOW = [
     "统帅" + "部", "总指挥" + "部", "待回" + "填", "待下" + "发", "申请" + "中", "版式" + "稿",
@@ -39,15 +47,18 @@ INTERNAL_STATUS = [
 ]
 # G4 只检测「风险形式」，不登记任何项目专有数值。
 # 项目专有指纹属于私有规则库，永不进入公开源码（也不以编码、拆分字符串等隐藏形式留存）。
-# 百分比/角度规则带上下文排除：CSS 样式值与 JS 循环变量不是技术参数。
-L3_PARAM = [
-    r"\b[0-9]+(?:\.[0-9]+)?\s*(?:MPa|kPa|kN|MW|m/s|kg/m|kg/m3|N|J|W|h)\b",
-    r"\b\d{1,3}(?:\.\d+)?\s*%",
-    r"\b\d{1,3}(?:\.\d+)?\s*[°度]\b",
-    r"\b[0-9]+\.[0-9]{3,}\b",               # long float (calibration-like, 3+ decimals)
-    r"配比\s*[:：=]", r"控制律\s*[:：=]", r"标定值\s*[:：=]",
-    r"\b(?:GM|K)\s*=\s*[-\d]",              # named-parameter assignment form (case-sensitive)
+# 每条规则带契约类别号，供共享语料做行为覆盖核对。
+_RISK_RULES = [
+    ("RC-01", r"\b[0-9]+(?:\.[0-9]+)?\s*(?:MPa|kPa|kN|MW|m/s|kg/m|kg/m3|N|J|W|h)\b"),
+    ("RC-02", r"\b\d{1,3}(?:\.\d+)?\s*%"),
+    ("RC-03", r"\b\d{1,3}(?:\.\d+)?\s*[°度]"),
+    ("RC-04", r"\b[0-9]+\.[0-9]{3,}\b"),
+    ("RC-05", r"配比\s*[:：=]"),
+    ("RC-06", r"控制律\s*[:：=]"),
+    ("RC-07", r"标定值\s*[:：=]"),
+    ("RC-08", r"\b(?:GM|K)\s*=\s*[-\d]"),
 ]
+L3_PARAM = [pat for _, pat in _RISK_RULES]
 
 # 样式与脚本上下文排除：命中落在 CSS 声明、渐变、循环变量内时不算技术参数
 _STYLE_CTX = re.compile(
@@ -64,6 +75,8 @@ _SCRIPT_CTX = re.compile(
 )
 # 具名参数赋值规则须大小写敏感，否则 JS 的 k=0 会被误判为技术参数
 _CASE_SENSITIVE = {r"\b(?:GM|K)\s*=\s*[-\d]"}
+# 自检样本行标记：带此标记的行在自扫描时跳过（契约 self_check.scanner_not_exempt_scope）
+_SELFTEST_MARK = "SELFTEST-SAMPLE"
 
 # 跨仓规则契约实现声明（对应 standards/public-risk-rule-contract.json）。
 # G21 校验：契约声明的类别与边界必须全部在此实现，且口径一致。
@@ -90,6 +103,20 @@ _HIDDEN_FORMS = {
     "string-split-construction",
     "escaped-literal-rule",
 }
+# 规范化口径（契约 canonicalization）；实现与声明必须逐项一致
+_CANON_SPEC = {
+    "input_encoding": "utf-8",
+    "byte_order_mark": "rejected",
+    "duplicate_keys": "rejected",
+    "serialization": "json.dumps with sort_keys=true, separators=(',',':'), ensure_ascii=false",
+    "excluded_keys": ["canonical_sha256"],
+    "digest_algorithm": "sha256",
+    "digest_encoding": "lowercase-hex",
+}
+# 摘要锚：契约与共享语料的期望摘要。改动契约或语料必须同步改此处，
+# 因而任何改动都会以门禁源码 diff 的形式出现，无法静默完成。
+_CONTRACT_DIGEST_PIN = "fe7188dbd60aa53da4e7cf01af4e34bddb3f3861f0cd6ba0d011c2e623c7478e"
+_CORPUS_DIGEST_PIN = "df6a389fe8a45b1d19c7a84db2a68c579d9e6b9bfe47c3bee3f51677da0a2b2f"
 
 
 def _is_style_or_script(text, pos):
@@ -104,6 +131,66 @@ def _is_style_or_script(text, pos):
     if lower.rfind("<style") > lower.rfind("</style>") or lower.rfind("<script") > lower.rfind("</script>"):
         return True
     return False
+
+
+def _scan_view(text):
+    """自扫描视图：去掉带自检样本标记的行。"""
+    if _SELFTEST_MARK not in text:
+        return text
+    return "\n".join(line for line in text.splitlines() if _SELFTEST_MARK not in line)
+
+
+def detect_risk_categories(text):
+    """返回文本命中的契约类别号列表（共享语料行为覆盖使用）。"""
+    view = _scan_view(text)
+    hits = set()
+    for rc, pat in _RISK_RULES:
+        flags = 0 if pat in _CASE_SENSITIVE else re.I
+        for m in re.finditer(pat, view, flags):
+            if _is_style_or_script(view, m.start()):
+                continue
+            hits.add(rc)
+            break
+    return sorted(hits)
+
+
+def _no_dup_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError("duplicate key: " + str(k))
+        out[k] = v
+    return out
+
+
+def load_json_strict(text):
+    """严格 JSON 解析：拒绝 BOM 与重复键（契约 canonicalization）。"""
+    if text.startswith("\ufeff"):
+        raise ValueError("byte order mark is not allowed")
+    return json.loads(text, object_pairs_hook=_no_dup_pairs)
+
+
+def canonical_digest(obj, excluded_keys=("canonical_sha256",)):
+    """契约规范化摘要：排序键、紧凑分隔符、非 ASCII 原样、UTF-8、sha256 小写十六进制。"""
+    body = {k: v for k, v in obj.items() if k not in excluded_keys}
+    canon = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def corpus_digest(base):
+    """共享语料摘要：路径到文件 sha256 的映射再规范化摘要。"""
+    mapping = {}
+    for name in CORPUS_FILES:
+        rel = FIXTURE_DIR + "/" + name
+        path = os.path.join(base, rel.replace("/", os.sep))
+        if not os.path.isfile(path):
+            return None, rel
+        with open(path, "rb") as fh:
+            mapping[rel] = hashlib.sha256(fh.read()).hexdigest()
+    canon = json.dumps(mapping, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest(), ""
+
+
 IDENTIFIERS = [
     (r"SZ\d{6,}\.\d+", "数据登记号"),
     (r"\b20\d{10,}\b", "平台证书编号"),
@@ -131,7 +218,6 @@ def _walk(include_gate):
         for fn in fs:
             if fn.startswith("交付回执_") or fn.startswith("_online_"):
                 continue
-            is_gate_src = fn.startswith("gate_") or fn.startswith("tools/")
             if not include_gate:
                 # 内容集：仅公开内容扩展名，排除门禁源码
                 if not fn.endswith(TEXT_EXT) or fn.startswith("gate_"):
@@ -145,13 +231,18 @@ def _walk(include_gate):
     return out
 
 
+def _is_fixture(rel):
+    return rel.startswith(FIXTURE_DIR + "/")
+
+
 def content_files():
-    """公开内容文件（不含门禁源码）。G2/G3 等易自命中的检测器使用。"""
-    return _walk(include_gate=False)
+    """公开内容文件（不含门禁源码与共享语料）。G2/G3/G5 等检测器使用。"""
+    return [p for p in _walk(include_gate=False)
+            if not _is_fixture(os.path.relpath(p, BASE).replace(os.sep, "/"))]
 
 
 def all_public_text_files():
-    """全部公开文本文件（含门禁自身源码）。G1/G4/G17 必须覆盖，防止门禁自我豁免。"""
+    """全部公开文本文件（含门禁自身源码与共享语料）。G1 必须覆盖，防止门禁自我豁免。"""
     return _walk(include_gate=True)
 
 
@@ -167,16 +258,19 @@ def main():
     for p in f:
         texts[os.path.relpath(p, BASE).replace(os.sep, "/")] = open(p, encoding="utf-8", errors="replace").read()
 
-    # 含门禁自身源码的集合：G1/G4/G17 必须覆盖，门禁不得自我豁免
+    # 含门禁自身源码与共享语料的集合
     all_texts = {}
     for p in all_public_text_files():
         all_texts[os.path.relpath(p, BASE).replace(os.sep, "/")] = open(
             p, encoding="utf-8", errors="replace").read()
     print("SCANNED_ALL_TEXT=", len(all_texts))
 
-    # G1 禁字（覆盖门禁源码）
+    # G4/G17 扫描集：全量集去掉共享语料（语料内含正样本）
+    scan_texts = {rel: s for rel, s in all_texts.items() if not _is_fixture(rel)}
+
+    # G1 禁字（覆盖门禁源码与共享语料）
     hits = [(rel, "ban") for rel, s in all_texts.items() if BAN in s]
-    ck("G1 禁字零命中（含门禁源码）", not hits, str(hits[:3]))
+    ck("G1 禁字零命中（含门禁源码与共享语料）", not hits, str(hits[:3]))
 
     # G2/G3/G4/G5 内容扫描
     for label, words, gate in [("G2 公开禁用词", WORKFLOW, "G2"),
@@ -189,11 +283,12 @@ def main():
         ck(label + " 零命中", not h, ";".join(h[:5]))
 
     h = []
-    for rel, s in all_texts.items():
+    for rel, s in scan_texts.items():
+        view = _scan_view(s)
         for pat in L3_PARAM:
             flags = 0 if pat in _CASE_SENSITIVE else re.I
-            for m in re.finditer(pat, s, flags):
-                if _is_style_or_script(s, m.start()):
+            for m in re.finditer(pat, view, flags):
+                if _is_style_or_script(view, m.start()):
                     continue
                 h.append(rel + ":" + m.group())
     ck("G4 通用风险形式零命中（含门禁源码）", not h, ";".join(h[:5]))
@@ -315,10 +410,11 @@ def main():
         "下一项" + "验证",
     ]
     fh = []
-    for rel, s in all_texts.items():
+    for rel, s in scan_texts.items():
+        view = _scan_view(s)
         for pat in forbidden_patterns:
-            for m in re.finditer(pat, s):
-                if _is_style_or_script(s, m.start()):
+            for m in re.finditer(pat, view):
+                if _is_style_or_script(view, m.start()):
                     continue
                 fh.append(rel + ":" + m.group())
     ck("G17 实现层参数/内部安排零命中（含门禁源码）", not fh, ";".join(fh[:5]))
@@ -367,28 +463,30 @@ def main():
     called = re.findall(r"python\s+(gate[_a-zA-Z0-9]*\.py)", wf)
     ck("G20 CI 调用正式入口", called == ["gate_v22.py"], str(called))
 
-    # G21 跨仓规则契约：类别与边界一致，且契约副本未被篡改
+    # G21 跨仓规则契约：类别覆盖、边界覆盖、口径一致、摘要锚
     # 契约只定义规则类别与排除边界，不含任何专有数值。
     contract_rel = "standards/public-risk-rule-contract.json"
     try:
-        contract = json.loads(all_texts[contract_rel])
+        contract = load_json_strict(all_texts[contract_rel])
     except Exception as exc:
         contract = None
-        ck("G21 规则契约可解析", False, str(exc))
+        ck("G21 规则契约可解析（拒绝重复键与 BOM）", False, str(exc))
     if contract is not None:
-        body = {k: v for k, v in contract.items() if k != "canonical_sha256"}
-        canon = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-        digest = hashlib.sha256(canon.encode("utf-8")).hexdigest()
+        digest = canonical_digest(contract)
         ck("G21 契约自校验摘要一致", digest == contract.get("canonical_sha256"),
            digest[:16] + " != " + str(contract.get("canonical_sha256"))[:16])
 
-        # 门禁实现必须覆盖契约声明的全部规则类别与排除边界
+        # 门禁实现必须覆盖契约声明的全部规则类别与排除边界（类别覆盖）
         declared_rc = {c["id"] for c in contract.get("rule_categories", [])}
         declared_ex = {e["id"] for e in contract.get("exclusions", [])}
         missing_rc = declared_rc - set(_CONTRACT_RC)
         missing_ex = declared_ex - set(_CONTRACT_EX)
-        ck("G21 规则类别全覆盖", not missing_rc, str(sorted(missing_rc)))
-        ck("G21 排除边界全覆盖", not missing_ex, str(sorted(missing_ex)))
+        extra_rc = set(_CONTRACT_RC) - declared_rc
+        extra_ex = set(_CONTRACT_EX) - declared_ex
+        ck("G21 规则类别全覆盖", not missing_rc and not extra_rc,
+           str(sorted(missing_rc | extra_rc)))
+        ck("G21 排除边界全覆盖", not missing_ex and not extra_ex,
+           str(sorted(missing_ex | extra_ex)))
 
         # 契约声明的长小数位数要求必须与实现一致（防两仓口径漂移）
         want_digits = None
@@ -413,6 +511,30 @@ def main():
         impl_forms = set(_HIDDEN_FORMS)
         ck("G21 隐藏构造形式口径一致", want_forms == impl_forms,
            str(sorted(want_forms ^ impl_forms)))
+
+        # G22 规范化口径：契约声明与实现逐项一致
+        canon_decl = contract.get("canonicalization", {})
+        ck("G22 契约规范化口径与实现一致", canon_decl == _CANON_SPEC,
+           str([k for k in sorted(set(canon_decl) | set(_CANON_SPEC))
+                if canon_decl.get(k) != _CANON_SPEC.get(k)]))
+
+        # G23 契约摘要锚：门禁源码内固定值必须等于契约实际摘要
+        ck("G23 契约摘要与门禁固定锚一致", digest == _CONTRACT_DIGEST_PIN,
+           digest[:16] + " != " + _CONTRACT_DIGEST_PIN[:16])
+
+        # 语料路径口径
+        cov = contract.get("coverage_model", {})
+        ck("G23 语料路径口径一致",
+           cov.get("corpus_path") == FIXTURE_DIR
+           and cov.get("expected_results_path") == FIXTURE_DIR + "/expected-results.json",
+           str(cov.get("corpus_path")))
+
+    # G24 共享语料存在且摘要与门禁固定锚一致
+    cdigest, missing = corpus_digest(BASE)
+    ck("G24 共享语料齐全", cdigest is not None, missing)
+    if cdigest is not None:
+        ck("G24 语料摘要与门禁固定锚一致", cdigest == _CORPUS_DIGEST_PIN,
+           cdigest[:16] + " != " + _CORPUS_DIGEST_PIN[:16])
 
     passed = sum(1 for _, ok, _ in results if ok)
     print("PASS=%d/%d" % (passed, len(results)))

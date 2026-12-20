@@ -130,3 +130,15 @@ V2.0 为增量升级，历史版本保留不删。
   REPRODUCTION_MISMATCH / OUT_OF_SCOPE / REJECTED_CLAIM），登记本站真实情形，不删除历史。
 - 新增 `registry/SHA256SUMS`：覆盖 index.html、README.md、登记表、Schema 与标准文件。
 - 全部维持零实现层参数、零内部开发状态、零源码下载的公开边界。
+
+## 跨仓规则契约与共享语料
+
+- 公开层风险规则契约：`standards/public-risk-rule-contract.json`。契约只定义规则类别与
+  排除边界，不含任何项目专有数值、实现特征或标定常量。
+- 类别覆盖与行为覆盖分离：门禁声明实现了哪些类别；检测行为由共享语料
+  `tests/contract-fixtures/` 判定，制度层与引擎层必须在同一语料上产生相同的结果摘要。
+- 摘要锚：契约与语料的期望摘要固定在门禁源码内，任何契约或语料改动都会以门禁源码
+  diff 的形式出现；`tools/verify_contract_mirror.py` 另行要求两仓副本逐字节一致。
+- 规范化口径：UTF-8、拒绝 BOM 与重复键、键排序、紧凑分隔符、sha256 小写十六进制。
+- 复算命令：`python gate_v22.py`、`python tools/contract_conformance.py`、
+  `python tools/verify_contract_mirror.py --self SINOSHOP-OPEN/oceanverify`。
