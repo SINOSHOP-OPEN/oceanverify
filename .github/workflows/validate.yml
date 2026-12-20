@@ -46,5 +46,7 @@ jobs:
           python tools/verify_decision_structure.py
       - name: Release integrity anchor
         run: python tools/verify_release_anchor.py
+      - name: Publication tool manifest integrity
+        run: python tools/verify_publication_manifest.py
       - name: Validate JSON Schemas are well-formed
         run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"
