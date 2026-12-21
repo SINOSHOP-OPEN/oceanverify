@@ -76,5 +76,9 @@ jobs:
         run: python tools/generate_rfc6962_reference_vectors.py --check
       - name: Preservation mirrors of the anchor bytes (OVC-11B)
         run: python tools/verify_preservation_mirrors.py
+      - name: Bootstrap of the fixed trust roots (OVC-11 round 25)
+        run: python tools/verify_trust_root_bootstrap.py
+      - name: Zenodo second preservation domain (OVC-11 round 25)
+        run: python tools/verify_zenodo_mirror.py
       - name: Validate JSON Schemas are well-formed
         run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"
