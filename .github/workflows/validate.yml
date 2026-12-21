@@ -52,6 +52,10 @@ jobs:
         run: python tools/verify_reproduce_mirror.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Third-party reproduction registry (OVC-09)
+        run: |
+          python tools/verify_reproduction_registry.py
+          python tools/verify_reproduction_registry.py --self-test
       - name: Publication tool manifest integrity
         run: python tools/verify_publication_manifest.py
       - name: Validate JSON Schemas are well-formed

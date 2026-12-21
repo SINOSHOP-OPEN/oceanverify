@@ -1,0 +1,18 @@
+{
+  "registry_schema": "OV-THIRD-PARTY-REPRODUCTION-1",
+  "verifier_identity": "<the party that ran the reproduction>",
+  "verifier_contact_reference": "<a public handle of the verifier>",
+  "source_commit": "<full 40-hex commit of the reproduced content>",
+  "baseline_commit": "<full 40-hex commit of the evidence baseline>",
+  "anchor_reference": "<where the external anchor was obtained>",
+  "reproduction_tool": "verify/reproduce.py",
+  "reproduction_tool_sha256": "<sha256 of the tool file that was run>",
+  "environment_summary": "<public summary of the environment, without credentials or private host details>",
+  "reproduction_status": "MATCH",
+  "report_sha256": "<sha256 of the reproduction report>",
+  "checked_at": "<ISO-8601 timestamp of the reproduction>",
+  "engineering_validity": "NOT_JUDGED",
+  "review_status": "NOT_REVIEWED",
+  "trust_verification_status": "NOT_JUDGED",
+  "submitted_by": "<the party submitting this record>"
+}

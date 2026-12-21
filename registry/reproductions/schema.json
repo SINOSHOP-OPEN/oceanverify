@@ -1,0 +1,113 @@
+{
+  "registry_schema": "OV-THIRD-PARTY-REPRODUCTION-1",
+  "registry_schema_version": "1.0.0",
+  "title": "Third-party independent reproduction record",
+  "description": "One record of an independent reproduction that was carried out outside this project. The record states what an external verifier obtained, which anchor they used and what the reproduction concluded. It never states engineering validity, never states a safety conclusion and never carries a PASS.",
+  "type": "object",
+  "required": [
+    "registry_schema",
+    "verifier_identity",
+    "verifier_contact_reference",
+    "source_commit",
+    "baseline_commit",
+    "anchor_reference",
+    "reproduction_tool",
+    "reproduction_tool_sha256",
+    "environment_summary",
+    "reproduction_status",
+    "report_sha256",
+    "checked_at",
+    "engineering_validity",
+    "review_status",
+    "trust_verification_status",
+    "submitted_by"
+  ],
+  "properties": {
+    "registry_schema": {
+      "type": "string",
+      "const": "OV-THIRD-PARTY-REPRODUCTION-1"
+    },
+    "verifier_identity": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who performed the reproduction. It must be the party that actually ran it."
+    },
+    "verifier_contact_reference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A public handle the verifier publishes so that the record can be attributed and challenged."
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-hex commit of the reproduced content."
+    },
+    "baseline_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-hex commit of the evidence baseline the reproduction used."
+    },
+    "anchor_reference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where the verifier obtained the external anchor. It must be a location outside the archive the anchor describes."
+    },
+    "reproduction_tool": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The entry point the verifier ran."
+    },
+    "reproduction_tool_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the tool file the verifier ran."
+    },
+    "environment_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A public summary of the environment the reproduction ran in. It must not carry credentials, private host paths or private network details."
+    },
+    "reproduction_status": {
+      "type": "string",
+      "enum": ["MATCH", "MISMATCH", "INDETERMINATE", "BLOCKED"],
+      "description": "The outcome the reproduction reached. PASS is not a value here and is never derived from MATCH."
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the reproduction report the verifier produced."
+    },
+    "checked_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}",
+      "description": "When the reproduction was carried out. The registry records the time; it does not certify the clock."
+    },
+    "engineering_validity": {
+      "type": "string",
+      "const": "NOT_JUDGED",
+      "description": "Always NOT_JUDGED. A reproduction result is not an engineering validity statement."
+    },
+    "review_status": {
+      "type": "string",
+      "const": "NOT_REVIEWED",
+      "description": "Always NOT_REVIEWED. The registry stores the verifier's own record; it does not review it."
+    },
+    "trust_verification_status": {
+      "type": "string",
+      "const": "NOT_JUDGED",
+      "description": "Always NOT_JUDGED. Digest agreement is not evidence of a trustworthy party."
+    },
+    "submitted_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who submitted the record to this registry. The publishing project may not submit a third party's conclusion on their behalf."
+    },
+    "record_nature": {
+      "type": "string",
+      "enum": ["THIRD_PARTY_RECORD", "SYNTHETIC_EXAMPLE"],
+      "description": "A record that is a worked example declares SYNTHETIC_EXAMPLE. A record of an actual external reproduction is a THIRD_PARTY_RECORD."
+    }
+  },
+  "additionalProperties": false,
+  "boundary": "A reproduction record, not a verdict. It states what an external party did and what the reproduction concluded. It is not an audit opinion, not an engineering validity statement, not a safety claim and not an endorsement of any implementation."
+}

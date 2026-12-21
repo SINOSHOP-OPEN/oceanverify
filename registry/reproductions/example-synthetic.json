@@ -1,0 +1,19 @@
+{
+  "registry_schema": "OV-THIRD-PARTY-REPRODUCTION-1",
+  "record_nature": "SYNTHETIC_EXAMPLE",
+  "verifier_identity": "synthetic-example-verifier",
+  "verifier_contact_reference": "https://example.invalid/third-party-reproduction-record",
+  "source_commit": "0123456789abcdef0123456789abcdef01234567",
+  "baseline_commit": "fedcba9876543210fedcba9876543210fedcba98",
+  "anchor_reference": "https://example.invalid/external-anchor.json",
+  "reproduction_tool": "verify/reproduce.py",
+  "reproduction_tool_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "environment_summary": "Synthetic worked example. No machine, no network and no third party took part in this record; every identifier in it is a placeholder.",
+  "reproduction_status": "MATCH",
+  "report_sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+  "checked_at": "2026-12-21T09:00:00+00:00",
+  "engineering_validity": "NOT_JUDGED",
+  "review_status": "NOT_REVIEWED",
+  "trust_verification_status": "NOT_JUDGED",
+  "submitted_by": "synthetic-example-submitter"
+}
