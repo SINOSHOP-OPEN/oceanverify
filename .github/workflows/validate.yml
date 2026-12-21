@@ -66,5 +66,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Publication tool manifest integrity
         run: python tools/verify_publication_manifest.py
+      - name: Offline anchor publication proof bundle (OVC-11A)
+        run: python tools/verify_anchor_bundle.py
+      - name: Publisher key continuity registry (OVC-11A)
+        run: python tools/verify_publisher_key_registry.py
+      - name: Transparency log monitoring record (OVC-11B)
+        run: python tools/verify_transparency_monitoring.py
       - name: Validate JSON Schemas are well-formed
         run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"

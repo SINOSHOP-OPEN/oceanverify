@@ -501,6 +501,20 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
   <p class="note tight">校验包只用 Python 标准库，无需安装任何依赖包，不读取也不发送任何凭据；入口 <code>verify/anchor_publication.py</code>，指南 <code>verify/ANCHOR_PUBLICATION.md</code>。日志树头随条目增加而移动，只描述发布时刻，绝不构成绑定；真正的绑定是条目索引、集成时间、日志标识与锚点摘要。</p>
   <p class="note tight">校验包完整性由 <code>tools/verify_anchor_publication_integrity.py</code> 依据 <code>verify/anchor-publication-manifest.json</code> 中的公布摘要校验，跨仓同一性由 <code>tools/verify_anchor_publication_mirror.py</code> 校验，并已接入两仓 CI 必检项。</p>
   <p class="note" id="anchor-publication-boundary">边界声明：发布记录只是一个指针，本身不构成信任根；信任落在独立运营的透明日志与发布者签名上。MATCH 仅表示锚点字节、日志条目、发布者签名与日志签名彼此一致，属软件与证据层属性；工程有效性恒为 NOT_JUDGED，第三方身份与审查意见恒为 NOT_REVIEWED，发布者可信度恒为 NOT_JUDGED。本发布不构成工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED，不使用 PASS。</p>
+  <h2 id="ovc11-preservation">17 / 第三方复现与长期保存（Independent Reproduction &amp; Long-term Preservation）</h2>
+  <p class="lead" style="font-size:14.5px">OVC-11 把「发布记录」升级为<b>可离线核验的证据包</b>：发布者之外的第三方，只用 Python 标准库、不联网、不持有任何凭据，即可核对一条公开日志条目、一份带签名的检查点、一条包含证明、一致性证明、发布者签名，以及第三方时间戳对锚点字节与发布者公钥的独立时间证明。锚点字节<b>不入包</b>——它留在被验证的归档之外，由阅读者自行提供，因此本包不自证。</p>
+  <table>
+    <tr><th>环节</th><th>动作</th><th>公开来源</th></tr>
+    <tr><td><b>①</b> 取得证据包</td><td>取得 <code>reports/release/anchor-publication/</code> 的全部文件；包内清单载明每个文件的摘要与大小，读取时逐个校验，缺件或改件即拒收</td><td rowspan="4"><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/reports/release/anchor-publication">reports/release/anchor-publication/</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/verify/ANCHOR_PUBLICATION.md">ANCHOR_PUBLICATION.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/verify/PUBLISHER_KEY_POLICY.md">PUBLISHER_KEY_POLICY.md</a></td></tr>
+    <tr><td><b>②</b> 离线核验</td><td>入口 <code>verify/anchor_bundle.py</code>：解析时间戳令牌、验 RFC 3161 签名、验签发者对证书链的签名、验日志检查点、验发布者签名、验包含证明</td></tr>
+    <tr><td><b>③</b> 重算一致性证明</td><td>用包内「发布时树头」与「当前树头」重算一致性证明，不读取包内任何自述字段；自述成立而重算不成立一律判为不一致</td></tr>
+    <tr><td><b>④</b> 监测与密钥连续性</td><td><code>reports/release/transparency-monitoring.json</code> 记录对日志的观测；<code>reports/release/publisher-key-registry.json</code> 记录发布者密钥的指纹公布渠道、轮换与撤销</td></tr>
+  </table>
+  <p class="note tight">时间证明由第三方时间戳权威出具，其证书与根证书随包固定，链上签名在离线状态下逐层验签。包内如实标注其局限：目前只有<b>一个</b>时间戳权威，第二个管理域尚未纳入，不虚称双权威。</p>
+  <p class="note tight">日志见证的独立性按通道逐条标注：日志接口、日志分片归档与密钥分发通道<b>同属同一运营域</b>，因此见证状态记为「无可用独立见证」而不是「已获独立见证」；一个运营域的多个通道不构成多个见证。</p>
+  <p class="note tight">发布者密钥的指纹在两个管理域公布：发布者运营域（代码仓库）与第三方运营域（公开日志）。证书内的名称只是持钥者自填的名称，<b>不构成已认证的组织身份</b>；发布者可信度恒为 NOT_JUDGED。</p>
+  <p class="note tight">第三方复现登记（<code>registry/reproductions/</code>）目前仍无外部记录：工具与指南已公开，登记结论必须由实际执行复现的一方提交，发布方不得代填。</p>
+  <p class="note" id="ovc11-boundary">边界声明：MATCH 仅表示离线证据包内部彼此一致，属软件与证据层属性；工程有效性恒为 NOT_JUDGED，第三方身份与审查意见恒为 NOT_REVIEWED，发布者可信度恒为 NOT_JUDGED。本节不构成工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED，不使用 PASS；读到不认识的格式版本一律 BLOCKED，无法核验的一致性证明一律 INDETERMINATE。</p>
 
 </main>
 
