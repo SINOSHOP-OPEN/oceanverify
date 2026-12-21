@@ -167,3 +167,14 @@ V2.0 为增量升级，历史版本保留不删。
   `standards/verification-tool-manifest.json`；测试集锁与历史：
   `tests/contract-fixtures/fixture_baseline.lock.json` 与 `history/`。
 - 不可达或被篡改的证据一律判为 `INDETERMINATE` / `BLOCKED`，不降级为通过。
+
+## 第三方独立复现入口
+
+- 指南：[verify/REPRODUCE.md](verify/REPRODUCE.md)；锚点结构：[verify/anchor.schema.json](verify/anchor.schema.json)。
+- 一键复现：`python verify/reproduce.py --anchor /path/to/your-anchor.json`。
+- 仅用标准库：无需安装任何依赖包，不读取也不发送任何凭据。
+- 锚点必须来源于被验证归档之外；置于归档内部的锚点属自证，一律拒收。
+- 复现器依次完成：取得已发布归档 → 校验归档摘要 → 在解包副本内重跑公开检查 →
+  重新计算各摘要 → 与验证方锚点逐项比对。
+- 判定口径为 `MATCH` / `MISMATCH` / `INDETERMINATE` / `BLOCKED`。`MATCH` 仅表示
+  重新计算的摘要与验证方提供的锚点一致，不是审查意见，不代表工程有效性，也不构成安全声明。

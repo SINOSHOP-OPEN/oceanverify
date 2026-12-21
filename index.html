@@ -476,6 +476,18 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
   <p class="note tight">本页不手工标记任何平台状态为完成。双语门禁与发布锚点的实时结果由 GitHub 公开 API 读取并展示于下：引擎提交 <code id="bi-eng-commit">读取中…</code>，引擎版本 <code id="bi-eng-version">读取中…</code>，双语门禁 CI <code id="bi-ci-status">读取中…</code>。API 不可达或无公开运行记录时显示「未获取 / NOT_AVAILABLE」，不推断为通过。</p>
   <p class="note" id="bilingual-boundary">边界声明：双语一致性、发布摘要锚点与远端核对只描述软件与证据层属性，不等于工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。Gitee 目标发布分支须经真实远端读取确认；在此之前该远端项保持 BLOCKED，不以本地生成成功替代。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED。</p>
 
+  <h2 id="reproduction">15 / 第三方独立复现（Third-party Independent Reproduction）</h2>
+  <p class="lead" style="font-size:14.5px">第三方在<b>不持有内部凭证、不依赖内部环境、不接触内部报告</b>的条件下，仅凭公开地址与一份<b>归档之外</b>的锚点文件，即可独立完成三件事：取得已发布产物、核对外部锚点、复现公开判定结果。复现器只用 Python 标准库，无需安装任何依赖包，不读取也不发送任何凭据。</p>
+  <table>
+    <tr><th>步骤</th><th>动作</th><th>判定口径</th></tr>
+    <tr><td><b>①</b> 取得产物</td><td>按锚点中的仓库与完整提交，从公开 tarball 端点下载已发布归档，并计算归档 SHA-256</td><td rowspan="4"><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/verify">verify/</a>（两仓字节一致）<br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/verify/REPRODUCE.md">REPRODUCE.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/verify/anchor.schema.json">anchor.schema.json</a></td></tr>
+    <tr><td><b>②</b> 核对锚点</td><td>校验锚点九项绑定齐全、格式合法；锚点若位于被验证归档之内一律拒收（自证锚点不构成信任）</td></tr>
+    <tr><td><b>③</b> 复现判定</td><td>在解包出的干净副本内重跑全部公开检查，并从副本文件重新计算各摘要</td></tr>
+    <tr><td><b>④</b> 逐项比对</td><td>将重新计算的六项摘要与锚点逐项比对，全部一致方为 MATCH</td></tr>
+  </table>
+  <p class="note tight">复现器自身的完整性由 <code>tools/verify_reproduce_integrity.py</code> 依据 <code>verify/reproduce-manifest.json</code> 中的公布摘要校验，并已接入两仓 CI 必检项。该复现器<b>不并入</b>内部工具完整性清单，使其可脱离内部工具链单独分发与独立运行。</p>
+  <p class="note" id="reproduction-boundary">边界声明：MATCH 仅表示「重新计算的摘要与验证方自行提供的锚点一致」，属软件与证据层属性；工程有效性恒为 NOT_JUDGED，第三方身份与审查意见恒为 NOT_REVIEWED。本复现不构成工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED，不使用 PASS。</p>
+
 </main>
 
 <!-- ===== SINOSHOP GLOBAL FOOTER v1 · 单一数据源 · 全站统一相互链接 ===== -->
