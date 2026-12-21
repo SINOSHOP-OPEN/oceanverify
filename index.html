@@ -490,6 +490,17 @@ pre.box{background:rgba(8,14,32,.8);border:1px solid rgba(120,160,220,.2);border
   <p class="note tight">复现器自身的完整性由 <code>tools/verify_reproduce_integrity.py</code> 依据 <code>verify/reproduce-manifest.json</code> 中的公布摘要校验，并已接入两仓 CI 必检项。该复现器<b>不并入</b>内部工具完整性清单，使其可脱离内部工具链单独分发与独立运行。</p>
   <p class="note tight" id="reproduction-registry">第三方复现结果登记：<code>registry/reproductions/</code> 保存外部方提交的复现记录，含结构定义、空白模板、全合成示例与只追加索引。登记记录由实际执行复现的一方提交，发布方不得代第三方填写结论；状态只用 MATCH / MISMATCH / INDETERMINATE / BLOCKED，PASS 不作为取值；工程有效性恒为 NOT_JUDGED，审查状态恒为 NOT_REVIEWED，发布者可信度恒为 NOT_JUDGED；环境摘要不得携带凭据、私有主机路径与私有网络细节；校验脚本 <code>tools/verify_reproduction_registry.py</code> 附带自检，自检以合成记录证明上述规则确会拒收。</p>
   <p class="note" id="reproduction-boundary">边界声明：MATCH 仅表示「重新计算的摘要与验证方自行提供的锚点一致」，属软件与证据层属性；工程有效性恒为 NOT_JUDGED，第三方身份与审查意见恒为 NOT_REVIEWED，发布者可信度恒为 NOT_JUDGED。本复现不构成工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED，不使用 PASS。</p>
+  <h2 id="anchor-publication">16 / 外部锚点的公开发布（External Anchor Publication）</h2>
+  <p class="lead" style="font-size:14.5px">存放于被验证归档内部的外部锚点属于<b>自证</b>：单一编辑者可同时改写锚点与已发布记录，而这些文件彼此仍然自洽。因此发布版本的锚点发布在该归档之外，并分为权重不同的两半：<b>载体</b>是保存锚点字节的公开 HTTPS 对象存储，它只是一条取回路径，发布的信任并不落在它身上；<b>透明日志</b>是由发布者之外独立运营的公开只追加日志，它持有承诺锚点摘要、携带发布者签名与集成时间的条目，并发布带签名的检查点，因此发布时间可核验，且条目无法在不被察觉的情况下被改写。</p>
+  <table>
+    <tr><th>环节</th><th>动作</th><th>公开来源</th></tr>
+    <tr><td><b>①</b> 取得锚点字节</td><td>从发布记录所载的公开载体地址取得锚点字节；载体若与被验证归档同主机一律拒收，避免锚点被收回发布方控制之下</td><td rowspan="3"><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/tree/main/verify">verify/</a>（两仓字节一致）<br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/verify/ANCHOR_PUBLICATION.md">ANCHOR_PUBLICATION.md</a><br><a href="https://github.com/SINOSHOP-OPEN/oceanverify-engine/blob/main/verify/anchor-publication.schema.json">anchor-publication.schema.json</a></td></tr>
+    <tr><td><b>②</b> 核对日志条目</td><td>条目摘要与锚点字节摘要一致；发布者签名覆盖该摘要；条目确在日志树内（含包含证明）；检查点与条目时间戳均由日志公钥签名</td></tr>
+    <tr><td><b>③</b> 核对发布者身份</td><td>记录所载发布者公钥与已发布公钥文件的摘要一致；该公钥只作密钥核对，不构成对发布者可信度的判定</td></tr>
+  </table>
+  <p class="note tight">校验包只用 Python 标准库，无需安装任何依赖包，不读取也不发送任何凭据；入口 <code>verify/anchor_publication.py</code>，指南 <code>verify/ANCHOR_PUBLICATION.md</code>。日志树头随条目增加而移动，只描述发布时刻，绝不构成绑定；真正的绑定是条目索引、集成时间、日志标识与锚点摘要。</p>
+  <p class="note tight">校验包完整性由 <code>tools/verify_anchor_publication_integrity.py</code> 依据 <code>verify/anchor-publication-manifest.json</code> 中的公布摘要校验，跨仓同一性由 <code>tools/verify_anchor_publication_mirror.py</code> 校验，并已接入两仓 CI 必检项。</p>
+  <p class="note" id="anchor-publication-boundary">边界声明：发布记录只是一个指针，本身不构成信任根；信任落在独立运营的透明日志与发布者签名上。MATCH 仅表示锚点字节、日志条目、发布者签名与日志签名彼此一致，属软件与证据层属性；工程有效性恒为 NOT_JUDGED，第三方身份与审查意见恒为 NOT_REVIEWED，发布者可信度恒为 NOT_JUDGED。本发布不构成工程验证通过，也不构成物理有效性、结构安全性或法规符合性的证明。判定口径仅使用 MATCH / MISMATCH / INDETERMINATE / BLOCKED，不使用 PASS。</p>
 
 </main>
 

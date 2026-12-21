@@ -56,6 +56,14 @@ jobs:
         run: |
           python tools/verify_reproduction_registry.py
           python tools/verify_reproduction_registry.py --self-test
+      - name: External anchor publication record (OVC-10)
+        run: python tools/verify_anchor_publication.py
+      - name: External anchor publication bundle integrity (OVC-10)
+        run: python tools/verify_anchor_publication_integrity.py
+      - name: External anchor publication bundle cross-repository mirror (OVC-10)
+        run: python tools/verify_anchor_publication_mirror.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Publication tool manifest integrity
         run: python tools/verify_publication_manifest.py
       - name: Validate JSON Schemas are well-formed
