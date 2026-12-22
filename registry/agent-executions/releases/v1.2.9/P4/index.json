@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "4aa8c47b27cb08730d08f0a67622a67e705fbad0205066d648f79adbf7df0a79",
+  "grade": "P4",
+  "index_schema": "OV-AGENT-EXECUTION-GRADE-INDEX-1",
+  "meaning": "No observation in this grade has been filed. A record in this grade needs a person outside this project, on their own infrastructure, who reproduces the release and files the observation under their own name. An AI execution record is filed as P3 and never as P4.",
+  "record_count": 0,
+  "records": [],
+  "release_version": "v1.2.9",
+  "status": "NO_RECORD_FILED"
+}

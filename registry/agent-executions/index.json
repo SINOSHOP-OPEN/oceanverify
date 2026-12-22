@@ -1,8 +1,13 @@
 {
-  "canonical_sha256": "7b8ad2d683eddefec7066135e2327329c611ee6aa8a23ddb0232977ac561413b",
+  "canonical_sha256": "845c95915211547a47f097410a3912289c9639589c4f0c988e59e7e066a50034",
   "index_schema": "OV-AGENT-EXECUTION-REGISTRY-INDEX-1",
+  "layered_index": {
+    "note": "The records are grouped by the release they observed. The grade is a property of a record, not of the directory it is filed in, and the index is never the place where a grade is raised.",
+    "path": "registry/agent-executions/releases/v1.2.9/index.json",
+    "release_version": "v1.2.9"
+  },
   "policy_note": "This index lists observations of agent sessions only. It is not the third-party reproduction registry and it never substitutes for it: registry/reproductions/ holds records written by parties that reproduced the release outside this project, and a record that belongs there is never filed here. A record filed here carries P3, claims no third-party adoption and closes no gate.",
-  "record_count": 2,
+  "record_count": 4,
   "records": [
     {
       "checked_at": "2026-12-22T06:27:27+00:00",
@@ -16,12 +21,34 @@
       "third_party_adoption_claim": "NOT_CLAIMED"
     },
     {
+      "checked_at": "2026-12-22T06:27:27+00:00",
+      "entry_usability": "USABLE_WITH_DEFECTS",
+      "gate_effect": "NONE",
+      "independence_grade": "P3",
+      "observation_id": "AGENT-OBS-2026-12-22-01",
+      "path": "registry/agent-executions/releases/v1.2.9/P3/AGENT-OBS-2026-12-22-01.json",
+      "reproduction_status": "MATCH",
+      "sha256": "a26b502a332702b90a3cb8f2d6f582d760913b7ea37ca4d06acc9af1c73c752e",
+      "third_party_adoption_claim": "NOT_CLAIMED"
+    },
+    {
       "checked_at": "2026-12-22T06:56:46+00:00",
       "entry_usability": "USABLE_WITH_DEFECTS",
       "gate_effect": "NONE",
       "independence_grade": "P3",
       "observation_id": "AGENT-OBS-2026-12-22-02",
       "path": "registry/agent-executions/records/AGENT-OBS-2026-12-22-02.json",
+      "reproduction_status": "MATCH",
+      "sha256": "0ebdde5b69aa022a1b55f84dd16727b22f5e93a70d880456e2b1f0a538d5627c",
+      "third_party_adoption_claim": "NOT_CLAIMED"
+    },
+    {
+      "checked_at": "2026-12-22T06:56:46+00:00",
+      "entry_usability": "USABLE_WITH_DEFECTS",
+      "gate_effect": "NONE",
+      "independence_grade": "P3",
+      "observation_id": "AGENT-OBS-2026-12-22-02",
+      "path": "registry/agent-executions/releases/v1.2.9/P3/AGENT-OBS-2026-12-22-02.json",
       "reproduction_status": "MATCH",
       "sha256": "0ebdde5b69aa022a1b55f84dd16727b22f5e93a70d880456e2b1f0a538d5627c",
       "third_party_adoption_claim": "NOT_CLAIMED"

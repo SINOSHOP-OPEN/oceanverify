@@ -86,5 +86,9 @@ jobs:
         run: python tools/verify_commit_source.py
       - name: Zenodo second preservation domain (OVC-11 round 25)
         run: python tools/verify_zenodo_mirror.py
+      - name: Registry checksum list and layered index (OVC-12)
+        run: |
+          python tools/verify_registry_checksums.py
+          python tools/verify_registry_checksums.py --self-test
       - name: Validate JSON Schemas are well-formed
         run: python -c "import json,glob; [json.load(open(f,encoding='utf-8')) for f in glob.glob('schemas/*.json')]; print('SCHEMAS_OK')"

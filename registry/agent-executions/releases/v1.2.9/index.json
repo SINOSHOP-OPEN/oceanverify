@@ -1,0 +1,53 @@
+{
+  "anchor_sha256": "a73cd4a2b7ca77003bc496768e4fc73ace6d3a06377ae9cc316da99dcee94cde",
+  "canonical_sha256": "d0968c8828cbbe1982713f9041bab0aee4a11b38d41efbd2113a36ef5ce1381c",
+  "grades": {
+    "P3": {
+      "meaning": "Observations of sessions that ran the published entry under the cold-start protocol. They claim no third party adoption and close no gate.",
+      "record_count": 2,
+      "records": [
+        {
+          "baseline_commit": "1355edc557ba765bbeb7077ce623ed35fe81c839",
+          "checked_at": "2026-12-22T06:27:27+00:00",
+          "entry_usability": "USABLE_WITH_DEFECTS",
+          "gate_effect": "NONE",
+          "independence_grade": "P3",
+          "observation_id": "AGENT-OBS-2026-12-22-01",
+          "path": "registry/agent-executions/releases/v1.2.9/P3/AGENT-OBS-2026-12-22-01.json",
+          "previous_record_path": "registry/agent-executions/records/AGENT-OBS-2026-12-22-01.json",
+          "record_schema": "OV-AGENT-EXECUTION-OBSERVATION-1",
+          "record_schema_version": "1.0.0",
+          "reproduction_status": "MATCH",
+          "sha256": "a26b502a332702b90a3cb8f2d6f582d760913b7ea37ca4d06acc9af1c73c752e",
+          "source_commit": "eea8846afc0b09b749a1d93a808eece26e7f1845",
+          "third_party_adoption_claim": "NOT_CLAIMED"
+        },
+        {
+          "baseline_commit": "1355edc557ba765bbeb7077ce623ed35fe81c839",
+          "checked_at": "2026-12-22T06:56:46+00:00",
+          "entry_usability": "USABLE_WITH_DEFECTS",
+          "gate_effect": "NONE",
+          "independence_grade": "P3",
+          "observation_id": "AGENT-OBS-2026-12-22-02",
+          "path": "registry/agent-executions/releases/v1.2.9/P3/AGENT-OBS-2026-12-22-02.json",
+          "previous_record_path": "registry/agent-executions/records/AGENT-OBS-2026-12-22-02.json",
+          "record_schema": "OV-AGENT-EXECUTION-OBSERVATION-1",
+          "record_schema_version": "1.0.0",
+          "reproduction_status": "MATCH",
+          "sha256": "0ebdde5b69aa022a1b55f84dd16727b22f5e93a70d880456e2b1f0a538d5627c",
+          "source_commit": "eea8846afc0b09b749a1d93a808eece26e7f1845",
+          "third_party_adoption_claim": "NOT_CLAIMED"
+        }
+      ]
+    },
+    "P4": {
+      "meaning": "Reproductions by a person outside this project, on their own infrastructure, filed under their own name. No record has been filed in this grade yet.",
+      "record_count": 0,
+      "records": []
+    }
+  },
+  "index_schema": "OV-AGENT-EXECUTION-RELEASE-INDEX-1",
+  "policy_note": "The records of a release are grouped by the release they observed, so that a reader can tell which release a record speaks about. The grade a record carries is a property of the record, not of the directory it is filed in, and the index is never the place where a grade is raised.",
+  "release_commit": "eea8846afc0b09b749a1d93a808eece26e7f1845",
+  "release_version": "v1.2.9"
+}

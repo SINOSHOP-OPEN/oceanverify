@@ -10,6 +10,29 @@ library only. No package installation, no account, no token, no clone of any
 repository that holds internal material, and no access to anything that was
 not published.
 
+## The short way
+
+One command, if you want the machine to do the deterministic part:
+
+    python join.py --manifest join-manifest.json
+
+It fetches the manifest, checks it, fetches the anchor, fetches every
+material, recomputes every digest, runs the published reproduction tool, runs
+the negative control, and writes the skeleton of an observation record.
+
+What it deliberately does not do is judge anything. It reports
+
+```
+INDEPENDENCE_STATUS=NOT_JUDGED
+ENGINEERING_VALIDITY=NOT_JUDGED
+EVIDENCE_SUFFICIENCY=NOT_JUDGED
+ADOPTION_LEVEL=NOT_JUDGED
+```
+
+and it means it. A program cannot tell a genuine reproduction from a
+rehearsed one, and a tool that claimed to would be able to declare its own
+success.
+
 ## What you need
 
 One file: the join manifest. It is published with the registry, and every
@@ -25,6 +48,12 @@ The manifest carries three things and nothing else:
 
 The manifest is the only thing you need to be given. Everything else follows
 from it.
+
+**The manifest is an entry point, not a trust root.** It says which digest
+each thing must have. The trust in the anchor comes from the release that
+binds it, and the join tool reports that binding separately as
+`RELEASE_TRUST_BINDING`. A manifest that changed after the release is
+detected by that comparison and not by the manifest itself.
 
 ## The five steps
 
@@ -55,6 +84,11 @@ A record states:
   compared with;
 - which findings, obstacles and defects were hit, in the order they were hit;
 - the declared isolation conditions of your session;
+- the three identifiers, kept apart: the observation, the contributor and
+  the execution;
+- the identity, the environment independence and the execution authenticity,
+  recorded separately, because they fail separately;
+- which earlier defects you tried to reproduce, and what happened;
 - the four fixed fields that every such record carries: the independence
   grade, the third-party adoption claim, the gate effect and the review
   status.
@@ -77,21 +111,40 @@ infrastructure, who reproduces the release and records the observation under
 their own name. The level gates are stated in `standards/level-gates.md` of
 the counter-repository.
 
+An AI agent may assist a human engineer through the whole procedure, and its
+record is still P3. **A record of an AI execution is never a human
+adoption.**
+
 The isolation conditions in a record are a declaration, not a proof. They are
 read as a declaration, and they are never treated as more than that.
 
 ## Where the result goes
 
-The protocol the manifest names says what a maintainer does with a submitted
-record: it is checked against the schema and filed unchanged. A record is
-never edited in place. A corrected observation is filed as a new record that
-refers to the earlier one, so the history of what was observed stays
-readable.
+Two channels, with different jobs.
 
-The index the manifest names lists the observations that have been filed, with
-the digest of each record. Reading that index is how you see who else has
-taken part, and it is the cheapest way to find out that the entry point works
-for someone other than its author.
+- An **issue** states the participation, the environment and the summary of
+  the result, and it is where a provisional record number is asked for.
+- A **pull request** carries the record, the raw output of the run and the
+  evidence, and it is where the record becomes part of the history.
+
+The reviewer checks the structure and the digests, and states exactly this:
+
+```
+SCHEMA_VALIDATION=MATCH
+RECORD_INTEGRITY=MATCH
+INDEX_UPDATED=MATCH
+```
+
+A reviewer never states that an independent adoption happened, because the
+reviewer is not the adopter. A record submitted by somebody else is never
+overwritten in place: a correction is a new record that refers to the earlier
+one, and the reviewer's own opinion is kept separately from the record of the
+submitter.
+
+The index lists the observations that have been filed, grouped by the release
+they observed, with the digest of each record. Reading that index is how you
+see who else has taken part, and it is the cheapest way to find out that the
+entry point works for someone other than its author.
 
 ## The boundary, stated once
 
