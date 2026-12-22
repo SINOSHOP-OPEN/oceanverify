@@ -1,0 +1,87 @@
+{
+  "registry_schema": "OV-AGENT-EXECUTION-OBSERVATION-1",
+  "registry_schema_version": "1.0.0",
+  "observation_id": "<local identifier of this observation>",
+  "observation_scope": "PUBLIC_ENTRY_COLD_START",
+  "executor_class": "COLD_START_AGENT_SESSION",
+  "executor_session_reference": "<a handle by which the executing session can be referred to>",
+  "operator_relationship": "SAME_OPERATOR",
+  "independence_grade": "P3",
+  "third_party_adoption_claim": "NOT_CLAIMED",
+  "gate_effect": "NONE",
+  "p4_upgrade_path": "<what would have to happen for this observation to reach P4>",
+  "isolation_conditions": {
+    "new_session_without_project_context": true,
+    "project_context_withheld": true,
+    "internal_repository_access": "NONE",
+    "expected_conclusion_withheld": true,
+    "local_worktree_excluded": true,
+    "declaration_note": "<how the isolation was arranged, and anything that was not achieved>"
+  },
+  "supplied_materials": [
+    {
+      "role": "ANCHOR",
+      "location": "<the public location the anchor was fetched from>",
+      "sha256": "<sha256 of the anchor bytes actually received>",
+      "note": "<optional>"
+    },
+    {
+      "role": "REPRODUCE_TOOL",
+      "location": "<the public location verify/reproduce.py was fetched from>",
+      "sha256": "<sha256 of the tool bytes actually received>",
+      "note": "<optional>"
+    },
+    {
+      "role": "GUIDE",
+      "location": "<the public location verify/REPRODUCE.md was fetched from>",
+      "sha256": "<sha256 of the guide bytes actually received>",
+      "note": "<optional>"
+    },
+    {
+      "role": "PUBLICATION_RECORD",
+      "location": "<the public location reports/release/anchor-publication.json was fetched from>",
+      "sha256": "<sha256 of the record bytes actually received>",
+      "note": "<optional>"
+    }
+  ],
+  "source_commit": "<full 40-hex commit of the reproduced content>",
+  "baseline_commit": "<full 40-hex commit of the evidence baseline>",
+  "anchor_reference": "<where the external anchor was obtained>",
+  "anchor_sha256": "<sha256 of the anchor bytes>",
+  "reproduction_tool": "verify/reproduce.py",
+  "reproduction_tool_sha256": "<sha256 of the tool file that was run>",
+  "commands_executed": [
+    "<the commands exactly as they were run, in order>"
+  ],
+  "environment_summary": "<public summary of the environment: operating system, Python version, network reachability. No credential, no private host path, no private network detail.>",
+  "reproduction_status": "MATCH",
+  "entry_usability": "USABLE_AS_DOCUMENTED",
+  "adversarial_checks": [
+    {
+      "check_id": "<local identifier of the check>",
+      "description": "<what was altered and what was expected to happen>",
+      "expected_outcome": "<e.g. MISMATCH after a digest was altered>",
+      "observed_outcome": "<what actually happened, as reported by the tool>",
+      "check_passed": true,
+      "note": "<optional>"
+    }
+  ],
+  "findings": [
+    "<defect or obstacle met during the run, in the order it was met>"
+  ],
+  "report_sha256": "<sha256 of the captured machine-readable report>",
+  "checked_at": "<ISO-8601 timestamp of the run>",
+  "engineering_validity": "NOT_JUDGED",
+  "review_status": "NOT_REVIEWED",
+  "trust_verification_status": "NOT_JUDGED",
+  "publisher_trust": "NOT_JUDGED",
+  "submitted_by": "<the party submitting this record>",
+  "never_claims": [
+    "This is not an external adoption record and does not enter registry/reproductions/.",
+    "This is not an independent reproduction by a party distinct from the author.",
+    "This is not an engineering validity statement and not a safety claim.",
+    "This does not state that the publisher is trustworthy.",
+    "This does not close any gate and satisfies no requirement."
+  ],
+  "record_nature": "AGENT_EXECUTION_OBSERVATION"
+}
