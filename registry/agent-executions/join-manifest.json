@@ -1,0 +1,82 @@
+{
+  "manifest_schema": "OV-AGENT-JOIN-1",
+  "manifest_version": "1.0.0",
+  "purpose": "One file that lets a remote agent or engineer take part in the third-party verification over the network: no clone, no credential, no internal environment, no internal material.",
+  "how_to_use": "Fetch every required material below, verify the SHA-256 of each one, then follow the guide. Nothing else is needed, and nothing else may be used.",
+  "anchor": {
+    "carrier_url": "https://paste.rs/53OVT",
+    "sha256": "a73cd4a2b7ca77003bc496768e4fc73ace6d3a06377ae9cc316da99dcee94cde",
+    "size_bytes": 1210,
+    "note": "The anchor must be obtained from outside the archive it describes. The transparency log holds a commitment to this digest, never the bytes."
+  },
+  "materials": [
+    {
+      "role": "reproduction_tool",
+      "url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify-engine/1355edc557ba765bbeb7077ce623ed35fe81c839/verify/reproduce.py",
+      "sha256": "9f2ed285a77960974ea3915a7f0372725b4687a4eead22d28a5177025c5c6e72",
+      "size_bytes": 36527,
+      "required": true,
+      "note": "Pinned full 40-hex commit. Standard library only. No package installation. No credential is read or sent."
+    },
+    {
+      "role": "guide",
+      "url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify-engine/1355edc557ba765bbeb7077ce623ed35fe81c839/verify/REPRODUCE.md",
+      "sha256": "9e65bc76177f42b2d0fcc98cf32beb521693aad4660cb88d67249bd00351cf83",
+      "size_bytes": 10963,
+      "required": true,
+      "note": "Same pinned commit. The only manual. Read it before running the tool."
+    },
+    {
+      "role": "publication_record",
+      "url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify/a05ff32e44c98a7a73796b6b710051ca6bbc2376/reports/release/anchor-publication.json",
+      "sha256": "be5f9371e44576f4b483e3b193cafa58ad5ba7a11d2398bc88053387467bd7de",
+      "size_bytes": 2857,
+      "required": true,
+      "note": "Names the carrier and the transparency-log entry. Use it to cross-check the anchor digest and to see when the publication happened."
+    },
+    {
+      "role": "entry_point_manifest",
+      "url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify-engine/1355edc557ba765bbeb7077ce623ed35fe81c839/verify/reproduce-manifest.json",
+      "sha256": "5ec146d7b5d63b04122d81474e18c97001afbf6c9163f9cf43f537f338bc1a5b",
+      "size_bytes": 1638,
+      "required": false,
+      "note": "Lists the published digests of the four entry points and the boundary of what the result means."
+    }
+  ],
+  "participation": {
+    "protocol_url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify/6883abf8a33a30dc5a6c00a5a90170d4a7467d0d/registry/agent-executions/PROTOCOL.md",
+    "protocol_sha256": "472ca4eb7f9a3623b61aef5cd6f653b20ab80405cdf7fff9fa27fb30ddaff250",
+    "prompt_url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify/6883abf8a33a30dc5a6c00a5a90170d4a7467d0d/registry/agent-executions/COLD_START_PROMPT.md",
+    "prompt_sha256": "a4b685418f63c34a0b4901e1b0891df076907e2c1acbe70a35d1206fd4d51362",
+    "record_schema_url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify/6883abf8a33a30dc5a6c00a5a90170d4a7467d0d/registry/agent-executions/schema.json",
+    "record_schema_sha256": "81099a5b39f2bdb7e4d741562f0d9840fe335a062020940bfe690f2e7b265eb9",
+    "index_url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify/6883abf8a33a30dc5a6c00a5a90170d4a7467d0d/registry/agent-executions/index.json",
+    "guide_url": "https://raw.githubusercontent.com/SINOSHOP-OPEN/oceanverify/6883abf8a33a30dc5a6c00a5a90170d4a7467d0d/registry/agent-executions/AGENT_JOIN.md"
+  },
+  "submission": {
+    "channel": "https://github.com/SINOSHOP-OPEN/oceanverify/issues/new",
+    "record_location": "registry/agent-executions/records/",
+    "naming": "AGENT-OBS-<operator>-<date>-<sequence>.json",
+    "note": "A submitted record is checked against the record schema and filed unchanged. It is never edited in place, and a corrected observation is filed as a new record that refers to the earlier one."
+  },
+  "independence": {
+    "grade_at_submission": "P3",
+    "statement": "An observation of an agent session is filed as P3 and claims no third-party adoption. It closes no gate and changes no verdict of the project.",
+    "conditions_for_p4": "P4 needs a person outside this project, on their own infrastructure, who reproduces the release and records the observation under their own name. The level gates are stated in standards/level-gates.md of the counter-repository.",
+    "how_to_declare": "The isolation conditions are declared in the record itself, and a declaration is a declaration: it is not a proof of the isolation and it is read as such."
+  },
+  "what_a_record_may_contain": [
+    "the commands that were run, in order, and their results",
+    "the digests that were recomputed and the values they were compared with",
+    "the findings, the obstacles and the defects that were hit",
+    "the public environment description of the machine the session ran on"
+  ],
+  "what_a_record_may_not_contain": [
+    "any credential, token or key",
+    "any internal parameter, internal measurement or confidential design value",
+    "any path or file name that reveals the internal layout of the project",
+    "any statement that the release is valid, safe or endorsed"
+  ],
+  "boundary": "Software and evidence layer only. A reproduction that reports MATCH states that the digests recomputed from the published archive agree with the anchor that the verifier supplied. It is not an audit opinion, not an engineering validity statement, not a safety claim and not a third-party identity attestation. A participant who finds that the task cannot be completed without internal material has left the public layer and stops there.",
+  "nothing_is_requested_from_the_operator": "This file asks for no account, no token, no key and no installation. Every material it names is public and every digest is stated."
+}
