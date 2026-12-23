@@ -60,6 +60,32 @@ repository; an unreachable counterpart is INDETERMINATE, never PASS. The anchor
 is stored separately from the manifest and artifact list it describes, so a
 single-repo rewrite cannot keep it internally consistent.
 
+## External anchor independence (R07-01/R07-02)
+
+The in-repo `release-anchor.json` is self-declared: it lives inside the archive
+it describes. `tools/verify_external_anchor.py` checks an anchor supplied by
+the verifier from OUTSIDE the archive. It never promotes a declaration into a
+trusted anchor by itself.
+
+An external anchor must bind all of: `source_repository`, full 40-hex
+`source_commit`, `source_archive_sha256`, `release_manifest_sha256`,
+`conformance_payload_sha256`, `replay_report_sha256`,
+`tool_integrity_sha256`, `publisher` and `published_at` (ISO-8601 time proof).
+Missing any binding yields INDETERMINATE, never a complete MATCH. An anchor
+placed inside the archive is BLOCKED as self-declared. Each digest is recomputed
+against the archive's actual files; a substituted anchor, forged publisher or
+changed archive is reported as MISMATCH / INDETERMINATE.
+
+```
+python tools/verify_external_anchor.py --anchor /path/to/external-anchor.json --json
+```
+
+`SIGNATURE_VERIFIED` means only that a cryptographic signature verified; it
+does not establish the signer's trusted identity. `MAC_VERIFIED` is a symmetric
+MAC and never substitutes for independent identity authentication. The
+verification tool stays outside the archive's tool-digest manifest on purpose:
+an anchor verifier must not be anchored by the very archive it checks.
+
 ## Public publication of the external anchor (OVC-10)
 
 An external anchor that is stored inside the archive it describes is
@@ -162,9 +188,71 @@ python tools/render_readme.py --check --all
 python tools/verify_publication.py
 python tools/verify_release_anchor.py
 python tools/verify_anchor_mirror.py --self SINOSHOP-OPEN/oceanverify-engine
+python tools/verify_external_anchor.py --anchor /path/to/external-anchor.json
 python tools/verify_anchor_publication.py
 python tools/verify_anchor_publication_integrity.py
 python tools/verify_anchor_publication_mirror.py --self SINOSHOP-OPEN/oceanverify-engine
 python verify/anchor_publication.py --record reports/release/anchor-publication.json
 python tools/verify_remote_readme.py        # online only
 ```
+
+## Historical replay status and current layered interpretation (OVC-15)
+
+The release replay record is displayed in two parts. Neither part replaces the
+other.
+
+**Historical record** (`reports/release/replay-result.json`, SHA-256
+`9796271f818923f8ddee224c0a688985460d368d550448bdb0390cc9fa95eb3e`, checked at `2026-12-22T14:13:34+00:00`):
+
+```
+REPLAY_STATUS=MISMATCH
+```
+
+The archived pytest step returned exit code `1` and its tail digest is
+`9de17e8bb1d5f83cdf5a1679e6cff0b6f05b62e34d1b009d8ca2f93472b01168`. The historical record is retained verbatim and is not changed to
+`MATCH`.
+
+**Current layered interpretation**
+(`reports/release/replay-status-layers.json`, `OV-REPLAY-STATUS-LAYERS-2`):
+
+| Layer | Status | Meaning |
+|---|---|---|
+| `ARTIFACT_INTEGRITY_STATUS` | `MATCH` | published bytes agree with the anchored digests |
+| `REPLAY_EXECUTION_STATUS` | `MATCH` | every recorded replay command started and returned an integer exit; none was blocked by the environment |
+| `REPLAY_EXPECTATION_STATUS` | `MISMATCH` | the archived pytest step failed its declared expectation (exit `1` instead of 0) |
+
+`REPLAY_EXECUTION_STATUS=MATCH` states only that the execution procedure ran
+as prescribed; it does not mean that tests passed. The raw execution evidence
+(command, exit codes, tail digest, started/failed check counts, absence of an
+environment block and execution time) is kept in the layered record. The public
+replay record does not retain the full pytest stdout, so test totals and named
+failure classes are recorded as `null` rather than inferred. A later full test
+run on the working tree is a separate current-tree observation and is never
+substituted for the archived result.
+
+**Interpretation boundary.** File integrity, execution procedure and
+expectation conformance are three different objects of judgement. The
+historical status is a historical fact; the layered status is a subsequent
+interpretation. Interpretation never overwrites the original record, and none
+of these states establishes engineering validity, physical safety,
+regulatory compliance or publisher trust.
+
+## Release lifecycle and archive immutability (OVC-15)
+
+`standards/release-lifecycle.md` fixes what changes a published release during
+the stability phase. Historical releases are immutable; new evidence is added
+through incremental publication that references the original anchor; any
+change that affects reproduction capability requires a new package and a new
+anchor. `ARCHIVE_BYTES_DIFFER` describes archive byte identity only, while
+`CONTENT_TREE_MATCH` is defined over the sorted list of relative paths and
+file digests and requires five explicit checks. The frozen engine version is
+V1.2.9.
+
+The external adoption entry is specified in
+`registry/agent-executions/P4_INVITATION.md` and
+`registry/agent-executions/OVC11C_ACCEPTANCE.md`, including the three identity
+layers, the `identity_verification_scope` field, the maintainer's six
+independence checks R1–R6, one master record and non-overwriting evidence
+supplements. The public conclusion-level interface contract study is in
+`docs/simulation-public-interface-study.md`; it is a contract review only and
+contains no implementation.
