@@ -84,6 +84,42 @@ Keep the two roles separate in wording as well. In-package digests are consisten
 
 表述上同样要分清两种角色。包内摘要属于一致性检查，外部批准才涉及真实性。应当按这两种名义分别报告，并明确说明某一次验证究竟覆盖了哪一层。
 
+## 7. Exercise absence and timeout against a real environment
+
+## 七、把「缺失」与「超时」放到真实环境里检验
+
+Some failures can only be located by letting them happen. A missing external client and a client that was started but never answers look identical to a test that never really starts the client: both produce no result. A timeout supplied by the test harness proves only that the harness can measure time.
+
+有些故障只有让它真的发生才能定位。外部客户端缺失，与客户端已启动但始终不应答，在「从未真正启动客户端」的测试里长得一模一样：都没有产出结果。由测试装置提供的超时，只能证明装置会测时间。
+
+Construct the situation with the code under test left untouched. Point the executable search path of a real child process at a directory that does not hold the target executable, rebuild the remaining environment from the platform's minimum set, and let that child run for real. The same construction with a path that does hold the executable must then resolve normally.
+
+做法是：在不改动被测代码的前提下把情形造出来。把真实子进程的可执行搜索路径指向一个不含目标可执行文件的目录，其余环境变量按平台最小集重建，让这个子进程真实运行。同样构造下，若路径改为确实含有该可执行文件的目录，解析就必须正常成功。
+
+That second run gives the absence case an independent reading. When the missing-path run and the present-path run yield the same observable result, the criterion is not measuring absence at all — it is measuring nothing. An assertion that cannot fail is not evidence, whatever shape it takes.
+
+第二重运行让「缺失」情形有了独立读数。如果「缺失路径」与「存在路径」两次运行给出同样的可观测结果，那么该判据根本没有在测量缺失——它什么都没测量。一个不可能失败的断言不是证据，无论它长什么样。
+
+A timeout deserves the same treatment. Start a real executable that genuinely hangs, wait for the real deadline to pass, and check that the elapsed time actually covered the window. Report that outcome as a timeout, and keep it apart from the case where the available evidence is insufficient to decide. Those are different facts and must not be folded into one.
+
+超时也应同等对待。启动一个真实挂起的可执行程序，等真实的截止时间过去，并核对实际耗时确实覆盖了该窗口。结果应如实报告为超时，并与「现有证据不足以判定」的情形分开。这两件事是不同的事实，不能折叠成一个。
+
+Cleaning up afterwards needs evidence that the process is gone. Prefer a signal that does not depend on enumerating processes, because enumeration differs across platforms, and a criterion that silently finds nothing looks exactly like a criterion that had nothing to find. One such signal is a heartbeat file the child keeps appending to: past the deadline, that file must stop growing.
+
+事后清理需要有「进程确实已经不在了」的证据。应当优先选用不依赖进程枚举的信号，因为进程枚举在各平台表现不同，而一个静默地什么都没找到的判据，与「确实没有东西需要清理」的判据看起来一模一样。一种这样的信号是子进程持续追加写入的心跳文件：过了截止时间后，该文件必须停止增长。
+
+Then let the criterion prove itself. Take the same measurement in a situation where the process is still alive. The heartbeat must still be growing there. If it also stands still in that situation, the criterion is constant, and a constant criterion cannot certify that anything was terminated.
+
+判据必须能自证。在进程仍然存活的情形下，用同一把尺子再量一次：此时心跳必须仍在增长。若在那种情形下它同样不再增长，该判据是恒真的；恒真的判据无法证明任何东西被终止过。
+
+Finally, settle timeouts per source. When one source stops answering, record that source as unanswered and let every other source be judged on its own evidence. A single global switch would let one stalled source decide the outcome of all the others, and the resulting report would describe a system-wide condition that never existed.
+
+最后，超时必须按来源独立结算。某一个来源停止应答时，只把该来源记为未应答，其余来源各自按自己的证据评判。一个全局开关会让一个卡住的来源替所有来源做决定，报告随之描述一种从未发生过的系统性状况。
+
+The general principle behind all of it: every criterion that claims something did or did not happen should be able to say how it would fail in the opposite case. A criterion that cannot is decoration.
+
+由此得出一条通则：每一条声称「发生了」或「没有发生」的判据，都应当能说清自己在相反情形下会如何失败。说不清的判据只是装饰。
+
 ## Boundary
 
 ## 边界
