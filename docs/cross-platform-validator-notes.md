@@ -52,6 +52,38 @@ Report applicable and skipped case counts per platform. A combined index count i
 
 应按平台分别报告适用用例数与跳过数。当部分用例在某操作系统上不适用时，跨平台合计计数不能当作该平台的实测结论。时间预算也应由独立外层计时核对，区分运行器内部耗时与解释器启动开销。独立复现结束后，应再次核对静态输入集合与交付物身份摘要，确认基线未被改动。
 
+## 5. Keep the raw bytes, not only the decoded text
+
+## 五、保留原始字节，不要只保留解码后的文本
+
+A successful exit code does not prove that the output was captured. When a child process writes bytes in an encoding the parent does not expect, text-mode decoding can fail inside the reader that drains the pipe. The parent then observes a clean exit code while the captured output is empty or truncated. A gate that checks only the exit code will report success over missing evidence.
+
+进程退出码为零，并不能证明输出已经被捕获。当子进程以父进程未预期的编码写出字节时，文本模式解码可能在负责排空管道的读取环节失败。此时父进程看到的是干净的退出码，而捕获到的输出却是空的或被截断的。只检查退出码的门禁，会在证据缺失的情况下报告成功。
+
+Decoding with a replacement policy keeps the pipeline from crashing, but it also converts undecodable bytes into a display form that no longer states how many bytes were actually received. Keep two layers: the raw bytes as the integrity basis, and the decoded text as a reading aid. A replacement character is evidence that something was lost, not evidence that the output is complete.
+
+用「替换」策略解码可以避免管道崩溃，但它同时把无法解码的字节转换成一种显示形态，无法再说明实际收到了多少字节。应当保留两层：原始字节作为完整性依据，解码文本作为阅读辅助。替换字符是「有东西丢失了」的证据，而不是「输出是完整的」的证据。
+
+Test the capture layer against a child that deliberately emits bytes the declared encoding cannot represent. Verify both that the original bytes survive intact and that the decoded view remains readable. When a test asserts only that a replacement character appeared, it establishes that decoding did not crash — it does not establish that the output survived.
+
+应当用「故意输出声明编码无法表示的字节」的子进程来检验捕获层，同时验证两件事：原始字节完整保留，解码视图仍可阅读。若一项测试只断言出现了替换字符，它证明的是解码没有崩溃，并没有证明输出存活。
+
+## 6. Treat in-package agreement as consistency, not as external truth
+
+## 六、把包内一致当作一致性，而不是外部真实性
+
+A package can carry its own expected digests, its own file list, and the source code that checks one against the other. When all three are maintained by the same party, agreement among them proves internal consistency only. An actor able to modify the whole package can recompute all three so that they agree with each other while describing something entirely different from what was independently approved.
+
+一个包可以自带期望摘要、自带文件清单，以及校验二者的源码。当三者由同一方维护时，它们彼此一致只证明内部一致性。能够改动整个包的一方，可以重算三者使其彼此吻合，而内容已与独立批准过的东西完全不同。
+
+For that reason, the approval that carries weight should live outside the package, be obtained through a different channel, and be held by someone other than the publisher. A reviewer can help check signatures and evidence chains, but a check performed by the same party that produced the artifact should not be presented as an independent guarantee.
+
+因此，具备效力的批准应当位于包之外、经由另一条渠道取得，并由发布方之外的独立方留存。复核者可以协助检查签名与证据链，但由产出方自行完成的检查不应被当作独立保证。
+
+Keep the two roles separate in wording as well. In-package digests are consistency checks; external approval is authenticity. Report them under those names, and state plainly which one a given verification covered.
+
+表述上同样要分清两种角色。包内摘要属于一致性检查，外部批准才涉及真实性。应当按这两种名义分别报告，并明确说明某一次验证究竟覆盖了哪一层。
+
 ## Boundary
 
 ## 边界
