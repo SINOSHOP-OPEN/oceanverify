@@ -40,6 +40,18 @@ On systems with text-mode newline conversion, hashing an in-memory string and ha
 
 在存在文本模式换行转换的系统上，对内存字符串求摘要与对落盘文件求摘要并非同一操作。以显式编码写入、回读文件、基于回读字节计算摘要并逐项比对；不得以解码后文本的摘要替代真实落盘字节的摘要。
 
+## 4. Scope platform claims to the platform actually tested
+
+## 四、平台结论只覆盖实际测过的平台
+
+A controlled stub can verify resolution logic, and an explicit skip can honestly record a gap, but neither is a native run on the target platform. Platform-specific behavior — process-tree cleanup, text newline conversion, on-disk byte semantics — must be exercised natively on that platform before a cross-platform claim is made.
+
+受控桩可以验证解析逻辑，显式跳过也可以如实记录缺口，但两者都不是目标平台上的原生运行。平台专属行为——进程树清理、文本换行转换、落盘字节语义——必须在该平台原生执行过，才能给出跨平台结论。
+
+Report applicable and skipped case counts per platform. A combined index count is not a per-platform measurement when some cases are inapplicable on a given operating system. Independent outside timing should also be used to check wall-clock budgets, distinguishing runner-internal elapsed time from interpreter startup. After an independent reproduction, re-check the static input set and the deliverable identity digest to confirm that the baseline stayed untouched.
+
+应按平台分别报告适用用例数与跳过数。当部分用例在某操作系统上不适用时，跨平台合计计数不能当作该平台的实测结论。时间预算也应由独立外层计时核对，区分运行器内部耗时与解释器启动开销。独立复现结束后，应再次核对静态输入集合与交付物身份摘要，确认基线未被改动。
+
 ## Boundary
 
 ## 边界
